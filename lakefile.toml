@@ -1,0 +1,20 @@
+name = "roundedClocksExt"
+version = "0.1.0"
+defaultTargets = ["RoundedClocksExt", "Killing"]
+
+[leanOptions]
+weak.linter.mathlibStandardSet = true
+
+# Working copy of the published formalization of arXiv:2610.06541 (v1.0.0, commit 621f405), vendored so the
+# Killing-form refactor may modify it. The frozen original is the published v1.0.0 tag of
+# https://github.com/mjarret/products-of-unitaries-lean; statement changes against it are logged in
+# docs/STATEMENT-CHANGES.md.
+[[require]]
+name = "unitaryProducts"
+path = "vendor/unitaryProducts"
+
+[[lean_lib]]
+name = "RoundedClocksExt"
+
+[[lean_lib]]
+name = "Killing"
