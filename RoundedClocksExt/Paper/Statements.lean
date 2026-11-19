@@ -955,7 +955,7 @@ theorem lemma_foldbound (m : ℕ) :
   intro d _ hm H hH hHc a w hw0 hw F hF
   exact (foldreg_iv m).2.2.2 d hm H hH hHc a hF.cut hw0 hw F hF.herm hF.window hF.steps
 
-/-- **Former Lemma B.5 (`lem:osc`; no longer in the paper), oscillatory Duhamel.** In a fixed basis, `Z' = −𝓑Z`, `Z(0) = 1`, `Z`
+/-- **Lemma `lem:osc` (Appendix A), oscillatory Duhamel.** In a fixed basis, `Z' = −𝓑Z`, `Z(0) = 1`, `Z`
 unitary, with `𝓑_pq = e^{iTΦ_pq} α_pq` (`Φ_pq' = f_pq`), partitions `0 = x_0 ≤ ⋯ ≤ x_M = 1` and good
 cells `𝒢_pq` where `|f_pq| ≥ δ_pq`. Then `‖Z(1) − 1‖` is at most the bound of the paper. -/
 theorem lemma_osc {T : ℝ} (hT : 0 < T)
