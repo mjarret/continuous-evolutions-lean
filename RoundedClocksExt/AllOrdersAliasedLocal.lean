@@ -224,7 +224,8 @@ theorem aliased_residual {P P' P'' : Fin d → ℝ → 𝕄} {H : ℝ → 𝕄} 
     (hlam : ∀ r s, HasDerivAt (fun s ↦ lam s r) (lam' s r) s)
     (hΛ : ∀ r, ∀ s ∈ Icc (0:ℝ) 1, HasDerivAt (fun s ↦ Λ s r) (lam s r) s) (hΛ0 : ∀ r, Λ 0 r = 0)
     (p : Fin d) (k : ℤ) :
-    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
+    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, HasDerivAt A (katoGen P P' s * A s) s) ∧
+      (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
       (∀ s ∈ Icc (0:ℝ) 1, ∀ r, P r s * A s = A s * single r r 1) ∧
       ∀ T : ℕ, 0 < T → ∀ U Ut : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / T)) U 0 T →
         IsEvolution (fun t ↦ H (t / T) - ((2 * π * k : ℝ) : ℂ) • P p (t / T)) Ut 0 T →
@@ -244,7 +245,7 @@ theorem aliased_residual {P P' P'' : Fin d → ℝ → 𝕄} {H : ℝ → 𝕄} 
     continuous_iff_continuousAt.mpr fun s ↦ (hlam r s).continuousAt
   obtain ⟨A, hA0, hAd, hAu, hskew, hHA, -, -, -, hPA⟩ :=
     kato_frame hPh hPP hsum hP' hP'' hP''c hP0 (fun s _ ↦ hH s)
-  refine ⟨A, hA0, hAu, hPA, fun T hT U Ut hU hUt ↦ ?_⟩
+  refine ⟨A, hA0, hAd, hAu, hPA, fun T hT U Ut hU hUt ↦ ?_⟩
   have hT' : (0:ℝ) < (T : ℝ) := by exact_mod_cast hT
   have h1 : (1 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   have hherm : ∀ (c : Fin d → ℝ) s, (∑ r, ((c r : ℝ) : ℂ) • P r s).IsHermitian := by

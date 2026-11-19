@@ -33,7 +33,9 @@ public import RoundedClocksExt.AllOrdersOsc
 public import RoundedClocksExt.AllOrdersCorDatReduce
 public import RoundedClocksExt.AllOrdersSamplesAny
 public import RoundedClocksExt.Paper.AliasedExample
-public import Killing.Width
+public import Killing.Width public import RoundedClocksExt.LZHamNorm
+public import RoundedClocksExt.LZIcc
+public import RoundedClocksExt.AllOrdersVariation
 
 /-!
 # The paper's numbered statements
@@ -632,7 +634,10 @@ theorem corollary_eig (hJRS : JRSSecondAdiabatic) {H : ℝ → 𝕄} (hNA : NonA
 
 /-! ## §7 Resonance -/
 
-/-- **Former Theorem 7.1 (`thm:res`; its section is no longer in the paper), the product against the evolution of `H`.** Assumption (R)
+/-- **Theorem `res` (`thm:res` of the paper, paper/sections/7-resonance.tex, as printed there: the rate `T^{-β}`;
+section restored by the owner 2026-11-19), the product against the evolution of `H`.** In the analysis note
+resonance.tex the same rate statement is `cor:rates` (= `corollary_rates`) and its `thm:res` is the variation
+estimate `theorem_res_variation`; the paper printed the rates form as its theorem. Assumption (R)
 (`H ∈ C^N[0,1]`, `N ≥ 2`, Hermitian with simple spectrum, a cut `a` with free arc `2π − w`). Lean
 produces the eigenframe data (`W`, projections `P`, eigenvalues `λ`, winding `n ∈ ℤ^d`, the fold
 `Ff = W(Σ(λ − 2πn)P)W^†`, Kato's frame `A`) and then: for every `β ≤ 1` such that every gap
@@ -669,6 +674,101 @@ theorem theorem_res [NeZero d] {N : ℕ} (hN : 2 ≤ N) {H : ℝ → 𝕄}
             ‖evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)) -
               U ((T + 1 : ℕ) : ℝ)‖ ≤ C * ((T + 1 : ℕ) : ℝ) ^ (-β) :=
   thm_res_rates_cut hN hsm hH hsimple a ha hw0 hw hcut
+
+
+/-- **Theorem `res` (`thm:res` of resonance.tex), the variation estimate, in the paper's form.** Assumption (R)
+(`H ∈ C²[0, 1]` Hermitian with simple spectrum, minimal gap `Γ > 0`, and a cut `a` with free arc `2π − w`). Lean
+produces the eigenframe data (`W`, projections `P`, eigenvalues `λ`, the winding `n ∈ ℤ^d`, the fold
+`Ff = W(Σ(λ − 2πn)P)W^†` with spectrum in `[a, a + w]`, the fold's derivative `Fd` with Lipschitz constant `L`, Kato's
+frame `A`), and then: for every sup bound `Aα` of the frame coupling, every integer `T + 1`, every choice of sublevel
+levels `δ_pq > 0` whose sublevel sets `{|λ̃_p − λ̃_q| < δ_pq}` have finitely many components (`SublevelComponents`,
+for the aliased pairs `n_p ≠ n_q`), and every evolution `U`, `‖V(T+1) − U(T+1)‖` is at most
+`(E_w(fold) + the non-aliased gap constants)/(T+1)` plus, for each aliased pair, the integral of `|α_pq|` over the
+sublevel set, the `1/(Tδ_pq)` term and `|α_pq|_∞/T · Var(1/(λ̃_p − λ̃_q))` over the components: the display of
+`thm:res`. The rates corollary (`cor:rates`) is `corollary_rates` / `theorem_res`. -/
+theorem theorem_res_variation [NeZero d] {H : ℝ → 𝕄} (hsm : ContDiffOn ℝ 2 H (Icc 0 1))
+    (hH : ∀ s ∈ Icc (0 : ℝ) 1, (H s).IsHermitian)
+    (hsimple : ∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p q, p ≠ q →
+      (hH s hs).eigenvalues p ≠ (hH s hs).eigenvalues q)
+    (a : ℝ → ℝ) (ha : ContinuousOn a (Icc (0 : ℝ) 1)) {w : ℝ} (hw0 : 0 ≤ w) (hw : w < 2 * π)
+    (hcut : ∀ s ∈ Icc (0 : ℝ) 1, ∀ z ∈ spectrum ℂ (evol (H s) 1),
+      ∃ θ ∈ Icc (a s) (a s + w), z = Complex.exp (-I * (θ : ℂ)))
+    {Γ : ℝ} (hΓ : 0 < Γ)
+    (hgap : ∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p q, p ≠ q → Γ ≤ |(hH s hs).eigenvalues p - (hH s hs).eigenvalues q|) :
+    ∃ (W : 𝕄) (P P' P'' : Fin d → ℝ → 𝕄) (lam lam' : ℝ → Fin d → ℝ) (n : Fin d → ℤ) (L : ℝ) (Fd : ℝ → 𝕄)
+      (Ff : ℝ → 𝕄) (hFf : ∀ s ∈ Icc (0 : ℝ) 1, (Ff s).IsHermitian),
+      star W * W = 1 ∧ W * star W = 1 ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p, W * P p s * star W = eigProj (hH s hs) p ∧
+        lam s p = (hH s hs).eigenvalues p) ∧
+      (∀ p s, HasDerivAt (P p) (P' p s) s) ∧ (∀ p s, HasDerivAt (P' p) (P'' p s) s) ∧
+      (∀ p s, HasDerivAt (fun s ↦ lam s p) (lam' s p) s) ∧
+      (∀ p, Continuous (fun s ↦ lam' s p)) ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1) i, (hFf s hs).eigenvalues i ∈ Icc (a s) (a s + w)) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, evol (Ff s) 1 = evol (H s) 1) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, Ff s = W * (∑ p, ((lam s p - 2 * π * n p : ℝ) : ℂ) • P p s) * star W) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, HasDerivWithinAt (fun s ↦ ∑ p, ((lam s p - 2 * π * n p : ℝ) : ℂ) • P p s) (Fd s)
+        (Icc 0 1) s) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖Fd t - Fd s‖ ≤ L * |t - s|) ∧
+      ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, HasDerivAt A (katoGen P P' s * A s) s) ∧
+        (∀ s, star (katoGen P P' s) = -katoGen P P' s) ∧ (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
+        (∀ s ∈ Icc (0:ℝ) 1, ∀ p, P p s * A s = A s * single p p 1) ∧
+        ContinuousOn (fun s ↦ (star (A s) * katoGen P P' s * A s : 𝕄)) (Icc 0 1) ∧
+        ∀ Aα : Fin d → Fin d → ℝ,
+          (∀ p q, ∀ s ∈ Icc (0:ℝ) 1, ‖(star (A s) * katoGen P P' s * A s : 𝕄) p q‖ ≤ Aα p q) →
+          ∀ T : ℕ, ∀ (δ : Fin d → Fin d → ℝ) (Nc : Fin d → Fin d → ℕ) (l r : Fin d → Fin d → ℕ → ℝ),
+          (∀ p q, p ≠ q → n p ≠ n q → 0 < δ p q ∧
+            SublevelComponents (fun s ↦ (lam s p - 2 * π * n p) - (lam s q - 2 * π * n q)) (δ p q) (Nc p q)
+              (l p q) (r p q)) →
+          ∀ U : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / (T + 1 : ℕ))) U 0 (T + 1 : ℕ) →
+            ‖evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)) - U ((T + 1 : ℕ) : ℝ)‖ ≤
+              (hamiltonianEnergy w L (fun s ↦ ∑ p, ((lam s p - 2 * π * n p : ℝ) : ℂ) • P p s) +
+                (∑ p, ∑ q, if p = q then 0 else gapConst P P' P'' A Aα Γ lam lam' p q) +
+                (∑ p, ∑ q, if p = q ∨ n p ≠ n q then 0 else
+                  gapConst P P' P'' A Aα Γ (fun s p ↦ lam s p - 2 * π * n p) lam' p q)) / (T + 1 : ℕ) +
+              ∑ p, ∑ q, if p = q ∨ n p = n q then 0 else
+                ((∫ s in {s | s ∈ Icc (0:ℝ) 1 ∧ |(lam s p - 2 * π * n p) - (lam s q - 2 * π * n q)| < δ p q},
+                    ‖(star (A s) * katoGen P P' s * A s : 𝕄) p q‖) +
+                  (2 * Nc p q * Aα p q +
+                      (∫ s in (0:ℝ)..1,
+                        ‖(star (A s) * (∑ r, (P'' r s * P r s + P' r s * P' r s)) * A s : 𝕄) p q‖) +
+                      Aα p q * ∫ s in (0:ℝ)..1, ‖katoGen P P' s‖) / ((T + 1 : ℕ) * δ p q) +
+                  Aα p q / (T + 1 : ℕ) * ∑ k ∈ Finset.range (Nc p q),
+                    (eVariationOn (fun s ↦ ((lam s p - 2 * π * n p) - (lam s q - 2 * π * n q))⁻¹)
+                      (Icc (l p q k) (r p q k))).toReal) :=
+  thm_res_var hsm hH hsimple a ha hw0 hw hcut hΓ hgap
+
+/-- **Corollary `rates` (`cor:rates` of resonance.tex), the rate `T^{-β}`.** The same statement as `theorem_res`
+(which carried the label `thm:res` before the variation form `theorem_res_variation` was added), under the name of
+the paper's corollary. -/
+theorem corollary_rates [NeZero d] {N : ℕ} (hN : 2 ≤ N) {H : ℝ → 𝕄}
+    (hsm : ContDiffOn ℝ N H (Icc 0 1)) (hH : ∀ s ∈ Icc (0 : ℝ) 1, (H s).IsHermitian)
+    (hsimple : ∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p q, p ≠ q →
+      (hH s hs).eigenvalues p ≠ (hH s hs).eigenvalues q)
+    (a : ℝ → ℝ) (ha : ContinuousOn a (Icc (0 : ℝ) 1)) {w : ℝ} (hw0 : 0 ≤ w) (hw : w < 2 * π)
+    (hcut : ∀ s ∈ Icc (0 : ℝ) 1, ∀ z ∈ spectrum ℂ (evol (H s) 1),
+      ∃ θ ∈ Icc (a s) (a s + w), z = Complex.exp (-I * (θ : ℂ))) :
+    ∃ (W : 𝕄) (P P' P'' : Fin d → ℝ → 𝕄) (lam lam' : ℝ → Fin d → ℝ) (n : Fin d → ℤ)
+      (Ff : ℝ → 𝕄) (hFf : ∀ s ∈ Icc (0 : ℝ) 1, (Ff s).IsHermitian) (A : ℝ → 𝕄),
+      star W * W = 1 ∧ W * star W = 1 ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p, W * P p s * star W = eigProj (hH s hs) p ∧
+        lam s p = (hH s hs).eigenvalues p) ∧
+      (∀ p s, HasDerivAt (P p) (P' p s) s) ∧ (∀ p s, HasDerivAt (P' p) (P'' p s) s) ∧
+      (∀ p s, HasDerivAt (fun s ↦ lam s p) (lam' s p) s) ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1) i, (hFf s hs).eigenvalues i ∈ Icc (a s) (a s + w)) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, evol (Ff s) 1 = evol (H s) 1) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, Ff s = W * (∑ p, ((lam s p - 2 * π * n p : ℝ) : ℂ) • P p s) * star W) ∧
+      A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
+      (∀ s ∈ Icc (0:ℝ) 1, ∀ p, P p s * A s = A s * single p p 1) ∧
+      ∀ β : ℝ, β ≤ 1 →
+        (∀ p q, p ≠ q → PairZeros N β (fun s ↦ lam s p - lam s q)
+          (fun s ↦ (star (A s) * (star W * derivWithin H (Icc 0 1) s * W) * A s : 𝕄) p q)) →
+        (∀ p q, p ≠ q → PairZeros N β (fun s ↦ (lam s p - 2 * π * n p) - (lam s q - 2 * π * n q))
+          (fun s ↦ (star (A s) * (star W * derivWithin H (Icc 0 1) s * W) * A s : 𝕄) p q)) →
+        ∃ C T0 : ℝ, ∀ T : ℕ, T0 ≤ ((T + 1 : ℕ) : ℝ) →
+          ∀ U : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / (T + 1 : ℕ))) U 0 (T + 1 : ℕ) →
+            ‖evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)) -
+              U ((T + 1 : ℕ) : ℝ)‖ ≤ C * ((T + 1 : ℕ) : ℝ) ^ (-β) :=
+  theorem_res hN hsm hH hsimple a ha hw0 hw hcut
 
 /-! ## Appendix A -/
 
@@ -955,5 +1055,124 @@ theorem theorem_dat_walk [NeZero d] (hJRS : JRSSecondAdiabatic) {W F : ℝ → �
     exact_mod_cast j.isLt.le
   rw [hprod]
   exact h T hT
+
+/-- **Theorem `lz`, selected-fold form with a first-order hypothesis (superseded by `theorem_lz`).** The Landau–Zener
+constant at a transversal aliased crossing. Setting: `H = Σ_r λ_r P_r` Hermitian with simple spectrum on `[0, 1]`,
+`P_r ∈ C³`, `λ_r ∈ C⁴` (on `ℝ`), `P_r(0) = E_rr`; one aliased crossing `λ_p(s_*) − λ_q(s_*) = 2πk`, `k ≠ 0`,
+`s_* ∈ (0, 1)`, transversal (`v = (λ_p − λ_q)'(s_*) ≠ 0`), no other solution on `[0, 1]`, and no other folded gap of
+`H̃ = H − 2πk P_p` vanishes on `[0, 1]`. The width of `H̃` enters only through its first-order bound
+`FoldFirstOrder H̃ R` (`‖e^{-iH̃(1)/2} Ṽ(T) e^{iH̃(0)/2} − Ũ(T)‖ ≤ R/T`), supplied by
+`LZ.foldFirstOrder_of_width` (the earlier paper's Theorem 4.4) when `H̃` has width `< 2π`. With
+`L_T = g/(|k|√(2π|v|T))`, `g = |ψ_p^† H' ψ_q|(s_*)` (`ψ_r` the columns of Kato's frame `A`), for every integer `T ≥ 1`
+and every evolution `U`: (i) `| |ψ_p(1)^† V(T) ψ_q(0)| − L_T | ≤ C(2 + log T)/T`; (ii) `|ψ_a(1)^† U(T) ψ_b(0)| ≤
+C(2 + log T)/T` for `a ≠ b`; (iii) `L_T − ‖V(T) − e^{iθ}U(T)‖ ≤ C(2 + log T)/T` for every `θ` and
+`‖V(T) − U(T)‖ ≤ L_T + C(2 + log T)/T`, i.e. the second and third displays of Theorem `lz`. The paper's own fold
+and the printed `C/T` are `theorem_lz_cut`. -/
+theorem theorem_lz_selected [NeZero d] {P : Fin d → ℝ → 𝕄} {H : ℝ → 𝕄} {lam : ℝ → Fin d → ℝ}
+    (hPh : ∀ r s, (P r s).IsHermitian) (hPP : ∀ r r' s, P r s * P r' s = if r = r' then P r s else 0)
+    (hsum : ∀ s, ∑ r, P r s = 1) (hP : ∀ r, ContDiff ℝ 3 (P r)) (hP0 : ∀ r, P r 0 = single r r 1)
+    (hH : ∀ s, H s = ∑ r, ((lam s r : ℝ) : ℂ) • P r s) (hlam : ∀ r, ContDiff ℝ 4 fun s ↦ lam s r)
+    (hsimple : ∀ l m, l ≠ m → ∀ s ∈ Icc (0 : ℝ) 1, lam s l ≠ lam s m)
+    {p q : Fin d} (hpq : p ≠ q) {k : ℤ} (hk : k ≠ 0) {sₛ : ℝ} (hs0 : 0 < sₛ) (hs1 : sₛ < 1)
+    (hcross : lam sₛ p - lam sₛ q = 2 * π * k)
+    (hzero : ∀ s ∈ Icc (0 : ℝ) 1, s ≠ sₛ → lam s p - lam s q ≠ 2 * π * k)
+    (hv : deriv (fun s ↦ lam s p - lam s q) sₛ ≠ 0)
+    (hother : ∀ l m, l ≠ m → ¬(l = p ∧ m = q) → ¬(l = q ∧ m = p) → ∀ s ∈ Icc (0 : ℝ) 1,
+      lam s l - LZ.foldShift p k l ≠ lam s m - LZ.foldShift p k m)
+    {R : ℝ} (hR : LZ.FoldFirstOrder (fun s ↦ H s - ((2 * π * k : ℝ) : ℂ) • P p s) R) :
+    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0 : ℝ) 1, star (A s) * A s = 1) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, ∀ r, P r s * A s = A s * single r r 1) ∧
+      ∃ C : ℝ, ∀ T : ℕ, 1 ≤ T →
+        |‖(star (A 1) * (evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)))) p q‖ -
+          ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+            (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T))| ≤
+          C * (2 + Real.log T) / T ∧
+        ∀ U : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / T)) U 0 T →
+          (∀ a b, a ≠ b → ‖(star (A 1) * U T) a b‖ ≤ C * (2 + Real.log T) / T) ∧
+          (∀ θ : ℝ, ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+              (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T)) -
+            ‖evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)) - cexp (θ * I) • U T‖ ≤
+            C * (2 + Real.log T) / T) ∧
+          ‖evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)) - U T‖ ≤
+            ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+              (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T)) +
+            C * (2 + Real.log T) / T :=
+  LZ.lz_theorem hPh hPP hsum hP hP0 hH hlam hsimple hpq hk hs0 hs1 hcross hzero hv hother hR
+
+/-- **Theorem `lz` (lz.tex `thm:lz`) in the paper's fold, all three displays, with no first-order hypothesis.** The
+paper folds with the whole winding vector `n` of its cut: the folded eigenvalues `λ_r − 2πn_r` lie in a window
+`[a(s), a(s) + w]`, `w < 2π`. Setting: `H = Σ_r λ_r P_r` with `P_r` Hermitian, orthogonal, summing to `1`, `C³`,
+`P_r(0) = E_rr`, `λ_r ∈ C⁴` (on `ℝ`), simple spectrum on `[0, 1]`; the selected pair has `n_p − n_q = k ≠ 0` and
+crosses once, transversally: `λ_p(s_*) − λ_q(s_*) = 2πk`, `s_* ∈ (0, 1)`, `v = (λ_p − λ_q)'(s_*) ≠ 0`; every other
+folded gap `(λ_l − 2πn_l) − (λ_m − 2πn_m)` is nonzero on `[0, 1]`. With `L_T = g/(|k|√(2π|v|T))`,
+`g = |ψ_p^† H' ψ_q|(s_*)` (`ψ_r` the columns of Kato's frame `A`), there is `C` such that for every integer `T ≥ 1`
+and every evolution `U`: (i) `| |ψ_p(1)^† V(T) ψ_q(0)| − L_T | ≤ C(2 + log T)/T`; (ii) `|ψ_a(1)^† U(T) ψ_b(0)| ≤
+C/T` for `a ≠ b` (the printed "Moreover"); (iii) `L_T − ‖V(T) − e^{iθ}U(T)‖ ≤ C(2 + log T)/T` for every `θ`, and
+`‖V(T) − U(T)‖ ≤ L_T + C(2 + log T)/T`: the second and third displays of Theorem `lz`. Not covered: the spectral
+data (`P_r ∈ C³`, `λ_r ∈ C⁴` on `ℝ`, `P_r(0) = E_rr`) are assumed, not built from `H ∈ C⁴[0, 1]`. -/
+theorem theorem_lz_cut [NeZero d] {P : Fin d → ℝ → 𝕄} {H : ℝ → 𝕄} {lam : ℝ → Fin d → ℝ}
+    (hPh : ∀ r s, (P r s).IsHermitian) (hPP : ∀ r r' s, P r s * P r' s = if r = r' then P r s else 0)
+    (hsum : ∀ s, ∑ r, P r s = 1) (hP : ∀ r, ContDiff ℝ 3 (P r)) (hP0 : ∀ r, P r 0 = single r r 1)
+    (hH : ∀ s, H s = ∑ r, ((lam s r : ℝ) : ℂ) • P r s) (hlam : ∀ r, ContDiff ℝ 4 fun s ↦ lam s r)
+    (hsimple : ∀ l m, l ≠ m → ∀ s ∈ Icc (0 : ℝ) 1, lam s l ≠ lam s m)
+    (n : Fin d → ℤ) (a : ℝ → ℝ) {w : ℝ} (hw : w < 2 * π)
+    (hcut : ∀ s ∈ Icc (0 : ℝ) 1, ∀ r, lam s r - 2 * π * n r ∈ Icc (a s) (a s + w))
+    {p q : Fin d} (hpq : p ≠ q) {k : ℤ} (hk : k ≠ 0) (hnk : n p - n q = k) {sₛ : ℝ} (hs0 : 0 < sₛ) (hs1 : sₛ < 1)
+    (hcross : lam sₛ p - lam sₛ q = 2 * π * k)
+    (hzero : ∀ s ∈ Icc (0 : ℝ) 1, s ≠ sₛ → lam s p - lam s q ≠ 2 * π * k)
+    (hv : deriv (fun s ↦ lam s p - lam s q) sₛ ≠ 0)
+    (hother : ∀ l m, l ≠ m → ¬(l = p ∧ m = q) → ¬(l = q ∧ m = p) → ∀ s ∈ Icc (0 : ℝ) 1,
+      lam s l - 2 * π * n l ≠ lam s m - 2 * π * n m) :
+    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0 : ℝ) 1, star (A s) * A s = 1) ∧
+      (∀ s ∈ Icc (0 : ℝ) 1, ∀ r, P r s * A s = A s * single r r 1) ∧
+      ∃ C : ℝ, ∀ T : ℕ, 1 ≤ T →
+        |‖(star (A 1) * (evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)))) p q‖ -
+          ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+            (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T))| ≤
+          C * (2 + Real.log T) / T ∧
+        ∀ U : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / T)) U 0 T →
+          (∀ a b, a ≠ b → ‖(star (A 1) * U T) a b‖ ≤ C / T) ∧
+          (∀ θ : ℝ, ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+              (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T)) -
+            ‖evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)) - cexp (θ * I) • U T‖ ≤
+            C * (2 + Real.log T) / T) ∧
+          ‖evol (H 1) (1 / 2) * (unitProduct H T).1 * evol (H 0) (-(1 / 2)) - U T‖ ≤
+            ‖(star (A sₛ) * deriv H sₛ * A sₛ) p q‖ /
+              (|(k : ℝ)| * √(2 * π * |deriv (fun s ↦ lam s p - lam s q) sₛ| * T)) +
+            C * (2 + Real.log T) / T :=
+  LZ.lz_theorem_cut_sharp hPh hPP hsum hP hP0 hH hlam hsimple n a hw hcut hpq hk hnk hs0 hs1 hcross hzero hv
+    hother
+
+/-- **Theorem `lz` (lz.tex `thm:lz`) under hypothesis (LZ) exactly as printed.** `H ∈ C⁴[0, 1]` Hermitian with simple
+spectrum on `[0, 1]`; nothing else is assumed about `H`. Lean builds the eigenframe `W` of `H(0)` and the spectral
+data `P, λ` (`W P_r(s) W^† = ψ_r(s)ψ_r(s)^†`, `λ_r(s)` the eigenvalues of `H(s)`, on `[0, 1]`) and proves
+`LZ.LZHolds H P λ W`: for every cut (`n ∈ ℤ^d`, `λ_r − 2πn_r ∈ [a(s), a(s) + w]`, `w < 2π`) and every selected pair
+`p ≠ q` with `n_p − n_q = k ≠ 0` whose folded gap vanishes exactly once, at `s_* ∈ (0, 1)`, transversally
+(`v = (λ_p − λ_q)'(s_*) ≠ 0`), every other folded gap being nonzero on `[0, 1]`, there are Kato's frame `A` and `C`
+such that for every integer `T ≥ 1` and every evolution `U` of `H(t/T)`, with `ψ_r(s) = W A(s) e_r`,
+`g = |ψ_p^† H' ψ_q|(s_*)` and `L_T = g/(|k|√(2π|v|T))`:
+`| |ψ_p(1)^† V(T) ψ_q(0)| − L_T | ≤ C(2 + log T)/T`; `L_T − ‖V(T) − e^{iθ}U(T)‖ ≤ C(2 + log T)/T` for every `θ` and
+`‖V(T) − U(T)‖ ≤ L_T + C(2 + log T)/T` (so both norm displays and the infimum over `θ`); and
+`|ψ_i(1)^† U(T) ψ_j(0)| ≤ C/T` for `i ≠ j` (the "Moreover"). The rate `C(2 + log T)/T` for `T ≥ 1` is the paper's
+`C(1 + log T)/T` for `T ≥ 2` after enlarging `C`. This is the paper's `thm:lz`; the conditional selected-fold form is
+`theorem_lz_selected` and the spectral-data form `theorem_lz_cut`. -/
+theorem theorem_lz [NeZero d] {H : ℝ → 𝕄} (hsm : ContDiffOn ℝ 4 H (Icc 0 1))
+    (hH : ∀ s ∈ Icc (0 : ℝ) 1, (H s).IsHermitian)
+    (hsimple : ∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p q, p ≠ q →
+      (hH s hs).eigenvalues p ≠ (hH s hs).eigenvalues q) :
+    ∃ (W : 𝕄) (P : Fin d → ℝ → 𝕄) (lam : ℝ → Fin d → ℝ), star W * W = 1 ∧ W * star W = 1 ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p, W * P p s * star W = eigProj (hH s hs) p ∧
+        lam s p = (hH s hs).eigenvalues p) ∧ LZ.LZHolds H P lam W :=
+  LZ.lz_theorem_Icc hsm hH hsimple
+
+/-- Alias of `theorem_lz` (its name before 2026-11-19, driver 16 pass 3). -/
+theorem theorem_lz_Icc [NeZero d] {H : ℝ → 𝕄} (hsm : ContDiffOn ℝ 4 H (Icc 0 1))
+    (hH : ∀ s ∈ Icc (0 : ℝ) 1, (H s).IsHermitian)
+    (hsimple : ∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p q, p ≠ q →
+      (hH s hs).eigenvalues p ≠ (hH s hs).eigenvalues q) :
+    ∃ (W : 𝕄) (P : Fin d → ℝ → 𝕄) (lam : ℝ → Fin d → ℝ), star W * W = 1 ∧ W * star W = 1 ∧
+      (∀ s (hs : s ∈ Icc (0 : ℝ) 1), ∀ p, W * P p s * star W = eigProj (hH s hs) p ∧
+        lam s p = (hH s hs).eigenvalues p) ∧ LZ.LZHolds H P lam W :=
+  theorem_lz hsm hH hsimple
 
 end RoundedClocksExt.Paper

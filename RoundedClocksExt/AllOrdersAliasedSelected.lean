@@ -135,7 +135,7 @@ theorem aliased_reduction_selected [NeZero d] {P P' P'' : Fin d → ℝ → 𝕄
             U ((T + 1 : ℕ) : ℝ)‖ ≤
             hamiltonianEnergy w L (fun s ↦ H s - ((2 * π * k : ℝ) : ℂ) • P p s) / (T + 1 : ℕ) +
               ‖foldPhase (aliasVec p k) * Zt 1 * foldPhase (aliasVec p k) - Z 1‖ := by
-  obtain ⟨A, hA0, hAu, hPA, hres⟩ :=
+  obtain ⟨A, hA0, -, hAu, hPA, hres⟩ :=
     aliased_residual hPh hPP hsum hP' hP'' hP''c hP0 hH hlam hΛ hΛ0 p k
   have h0 : (0 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨zero_le_one, le_rfl⟩

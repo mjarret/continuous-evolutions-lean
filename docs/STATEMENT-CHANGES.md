@@ -360,3 +360,36 @@ cellExpMoment_I_mul, orderedCell_exp_weighted. No statement changed.
   AnalyticCorrection/IsEvolutionOf/bulkProduct/propagator, definitional), `theorem_linid`, `theorem_linid_cell`
   (NonAliasedFamily), `lemma_corr`, `lemma_jet` (NonAliasedOn), `lemma_reg` (NonAliasedOn; adds Hermitian on D, the paper's
   setting), `lemma_foldreg`, `lemma_foldreg_flat` (IsWalkFold), `theorem_dat_walk` (IsWalkFold, FlatEnds W).
+- 2026-11-19 driver 16 pass 1. STRENGTHENED (one conjunct added to the conclusion, nothing removed):
+  `RoundedClocksExt.aliased_residual` (AllOrdersAliasedLocal.lean) and `RoundedClocksExt.LZ.lz_product_amplitude_of_firstOrder`,
+  `lz_product_amplitude_width` (LZFoldBound.lean) now also export Kato's transport equation for the frame,
+  `∀ s ∈ [0,1], HasDerivAt A (katoGen P P' s * A s) s` (second conjunct). Callers updated
+  (AllOrdersAliasedSelected.lean pattern `⟨A, hA0, -, hAu, hPA, hres⟩`). NEW (additions only): LZFoldUnif, LZRegular, LZHam,
+  LZEntryRate, LZHamEvol; `RoundedClocksExt.Paper.theorem_lz` appended at the end of Paper/Statements.lean (no existing line
+  number moved); `theorem_res` docstring first line reworded ("restored 2026-11-19"), same line count, statement unchanged.
+
+## 2026-11-19 (driver 16 pass 1, second entry): strengthenings only
+- `LZ.lz_product_amplitude_of_firstOrder`, `LZ.lz_product_amplitude_width` (LZFoldBound.lean): the per-`T` conclusion gains the operator bound `‖V − A(1)·phaseDiag(−Λ(1))·(foldPhase·Zt(1)·foldPhase)‖ ≤ R/(T+1)` (width version: the energy bound over `T+1`) before the entry bounds. Added conjunct; nothing removed.
+- `LZ.lz_hamiltonian`, `LZ.lz_norm_upper` (LZHamEvol/LZHamNorm): export the Kato-frame equation `HasDerivAt A (katoGen P P' s * A s) s` on `[0,1]`. Added conjunct.
+- `Paper.theorem_lz`: now wraps `LZ.lz_theorem` and states all of (i) amplitude, (ii) evolution off-diagonal, (iii) lower bound for every phase θ and upper bound `‖V−U‖ ≤ L_T + C(2+log T)/T`. Strictly stronger than the earlier wrapper of `lz_hamiltonian`.
+
+## 2026-11-19 (driver 16 pass 2): additions only; no existing statement changed
+- NEW modules RoundedClocksExt/LZWinding.lean, LZWindingNorm.lean, LZEvolSharp.lean, LZIcc.lean (umbrella-imported).
+  Theorem `lz` for the paper's winding fold `H − 2πΣ n_r P_r` (`lz_amplitude_winding`, `lz_hamiltonian_winding`,
+  `lz_norm_upper_winding`, `lz_theorem_winding`), from the cut with no first-order hypothesis (`foldFirstOrder_winding_of_cut`,
+  `lz_hamiltonian_cut`, `lz_theorem_cut`), with the printed `C/T` for the evolution (`lz_evolution_offdiag_sharp`,
+  `lz_theorem_cut_sharp`), and from `H ∈ C⁴[0,1]` alone (`spectral_data_N`, `LZHolds`, `lz_theorem_R`, `lz_theorem_Icc`).
+- NEW Paper entries (Paper/Statements.lean): `theorem_res_variation` (thm:res as displayed = `thm_res_var`),
+  `corollary_rates` (cor:rates; same statement as `theorem_res`), `theorem_lz_cut` (winding fold, from the cut, evolution
+  at `C/T`; within this pass first committed with `C(2 + log T)/T` for the evolution and then STRENGTHENED to `C/T`),
+  `theorem_lz_Icc` (thm:lz under (LZ) as printed). `theorem_res` and `theorem_lz` unchanged (docstring of `theorem_lz`
+  gains a pointer sentence). Line numbers below Statements.lean:643 shifted; README-LEAN rows updated.
+
+## 2026-11-19, driver 16 pass 3 — Paper entry names (no statement weakened)
+- RENAMED `Paper.theorem_lz` (conditional selected-fold form, `FoldFirstOrder` hypothesis, C(2+log T)/T evolution) to
+  `Paper.theorem_lz_selected`; statement unchanged.
+- `Paper.theorem_lz` now has the statement of `Paper.theorem_lz_Icc` (H ∈ C⁴[0,1] Hermitian, simple spectrum ⇒ LZHolds).
+  STRENGTHENED at this name (strictly fewer hypotheses, sharper evolution bound). `theorem_lz_Icc` kept as an alias.
+- `Paper.theorem_res` unchanged (rate T^(-β)): it matches the paper's printed thm:res (paper/sections/7-resonance.tex);
+  docstring now states that resonance.tex numbers the same statement cor:rates and its variation form is
+  `theorem_res_variation`.

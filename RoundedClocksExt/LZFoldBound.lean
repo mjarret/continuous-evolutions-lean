@@ -86,7 +86,8 @@ theorem lz_product_amplitude_of_firstOrder [NeZero d] {P P' P'' : Fin d → ℝ 
     {p q : Fin d} (hpq : p ≠ q) {k : ℤ} {s0 : ℝ}
     (hcross : lam s0 p - lam s0 q = 2 * π * k) {R : ℝ}
     (hR : FoldFirstOrder (fun s ↦ H s - ((2 * π * k : ℝ) : ℂ) • P p s) R) :
-    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
+    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, HasDerivAt A (katoGen P P' s * A s) s) ∧
+      (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
       (∀ s ∈ Icc (0:ℝ) 1, ∀ r, P r s * A s = A s * single r r 1) ∧
       ∀ T : ℕ, ∀ U Ut : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / (T + 1 : ℕ))) U 0 (T + 1 : ℕ) →
         IsEvolution (fun t ↦ H (t / (T + 1 : ℕ)) - ((2 * π * k : ℝ) : ℂ) • P p (t / (T + 1 : ℕ))) Ut 0
@@ -96,10 +97,13 @@ theorem lz_product_amplitude_of_firstOrder [NeZero d] {P P' P'' : Fin d → ℝ 
             (star (A s) * katoGen P P' s * A s) *
             phaseDiag ((T + 1 : ℕ) : ℝ) (fun r ↦ -aliasPhase Λ p k s r)) * Zt s)) s) ∧
           (∀ s ∈ Icc (0:ℝ) 1, ‖Zt s‖ ≤ 1) ∧
+          ‖evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)) -
+            A 1 * phaseDiag ((T + 1 : ℕ) : ℝ) (fun r ↦ -Λ 1 r) *
+              (foldPhase (aliasVec p k) * Zt 1 * foldPhase (aliasVec p k))‖ ≤ R / (T + 1 : ℕ) ∧
           ∀ a b : Fin d,
             |‖(star (A 1) * (evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)))) a b‖ -
               ‖Zt 1 a b‖| ≤ R / (T + 1 : ℕ) := by
-  obtain ⟨A, hA0, hAu, hPA, hres⟩ :=
+  obtain ⟨A, hA0, hAd, hAu, hPA, hres⟩ :=
     aliased_residual hPh hPP hsum hP' hP'' hP''c hP0 hH hlam hΛ hΛ0 p k
   have h0 : (0 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have h1 : (1 : ℝ) ∈ Icc (0:ℝ) 1 := ⟨zero_le_one, le_rfl⟩
@@ -122,10 +126,10 @@ theorem lz_product_amplitude_of_firstOrder [NeZero d] {P P' P'' : Fin d → ℝ 
     have h := exp_fold_phase (1 : 𝕄) (by simp) n
     simp only [one_mul, star_one, mul_one] at h
     rw [hQ0, h]
-  refine ⟨A, hA0, hAu, hPA, fun T U Ut hU hUt ↦ ?_⟩
+  refine ⟨A, hA0, hAd, hAu, hPA, fun T U Ut hU hUt ↦ ?_⟩
   have hTpos : 0 < T + 1 := Nat.succ_pos T
   obtain ⟨Z, Zt, hUZ, hUtZ, hZt0, hZtd, hZt1, -⟩ := hres (T + 1) hTpos U Ut hU hUt
-  refine ⟨Zt, hZt0, hZtd, hZt1, fun a b ↦ ?_⟩
+  refine ⟨Zt, hZt0, hZtd, hZt1, ?_⟩
   have hfold := roundedClock_fold (H := H) (F := Ht) (Q := Q) (fun s _ ↦ (hsh s).2.2.2.1)
     (fun s _ ↦ ((hsh s).2.2.1 p).smul_right _)
     (fun s _ ↦ exp_two_pi_int_smul_proj (P := P p s) (by rw [hPP]; simp) k) T
@@ -161,6 +165,7 @@ theorem lz_product_amplitude_of_firstOrder [NeZero d] {P P' P'' : Fin d → ℝ 
         = A 1 * (N * ((star (A 1) * A 1) * (E * (Zt 1 * N)))) := by simp only [mul_assoc]
       _ = A 1 * (E * (N * (Zt 1 * N))) := by rw [hA1, one_mul, hc]
       _ = A 1 * E * (N * Zt 1 * N) := by simp only [mul_assoc]
+  refine ⟨by rw [← hX]; exact hfirst, fun a b ↦ ?_⟩
   have hdec : star (A 1) * V = star (A 1) * (V - X) + E * (N * Zt 1 * N) := by
     have hAX : star (A 1) * X = E * (N * Zt 1 * N) := by
       rw [hX, show star (A 1) * (A 1 * E * (N * Zt 1 * N)) = (star (A 1) * A 1) * E * (N * Zt 1 * N) by
@@ -198,7 +203,8 @@ theorem lz_product_amplitude_width [NeZero d] {P P' P'' : Fin d → ℝ → 𝕄
     (hd : ∀ s ∈ Icc (0 : ℝ) 1,
       HasDerivWithinAt (fun s ↦ H s - ((2 * π * k : ℝ) : ℂ) • P p s) (Fd s) (Icc 0 1) s)
     (hlip : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, ‖Fd t - Fd s‖ ≤ L * |t - s|) :
-    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
+    ∃ A : ℝ → 𝕄, A 0 = 1 ∧ (∀ s ∈ Icc (0:ℝ) 1, HasDerivAt A (katoGen P P' s * A s) s) ∧
+      (∀ s ∈ Icc (0:ℝ) 1, star (A s) * A s = 1) ∧
       (∀ s ∈ Icc (0:ℝ) 1, ∀ r, P r s * A s = A s * single r r 1) ∧
       ∀ T : ℕ, ∀ U Ut : ℝ → 𝕄, IsEvolution (fun t ↦ H (t / (T + 1 : ℕ))) U 0 (T + 1 : ℕ) →
         IsEvolution (fun t ↦ H (t / (T + 1 : ℕ)) - ((2 * π * k : ℝ) : ℂ) • P p (t / (T + 1 : ℕ))) Ut 0
@@ -208,6 +214,9 @@ theorem lz_product_amplitude_width [NeZero d] {P P' P'' : Fin d → ℝ → 𝕄
             (star (A s) * katoGen P P' s * A s) *
             phaseDiag ((T + 1 : ℕ) : ℝ) (fun r ↦ -aliasPhase Λ p k s r)) * Zt s)) s) ∧
           (∀ s ∈ Icc (0:ℝ) 1, ‖Zt s‖ ≤ 1) ∧
+          ‖evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)) -
+            A 1 * phaseDiag ((T + 1 : ℕ) : ℝ) (fun r ↦ -Λ 1 r) *
+              (foldPhase (aliasVec p k) * Zt 1 * foldPhase (aliasVec p k))‖ ≤ hamiltonianEnergy w L (fun s ↦ H s - ((2 * π * k : ℝ) : ℂ) • P p s) / (T + 1 : ℕ) ∧
           ∀ a b : Fin d,
             |‖(star (A 1) * (evol (H 1) (1 / 2) * (unitProduct H (T + 1)).1 * evol (H 0) (-(1 / 2)))) a b‖ -
               ‖Zt 1 a b‖| ≤

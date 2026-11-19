@@ -336,3 +336,13 @@ import RoundedClocksExt.LZFold
 import RoundedClocksExt.LZCoupling
 import RoundedClocksExt.LZPhaseBounds
 import RoundedClocksExt.LZFoldBound
+import RoundedClocksExt.LZFoldUnif
+import RoundedClocksExt.LZRegular
+import RoundedClocksExt.LZHam
+import RoundedClocksExt.LZEntryRate
+import RoundedClocksExt.LZHamEvol
+import RoundedClocksExt.LZHamNorm
+import RoundedClocksExt.LZWinding
+import RoundedClocksExt.LZWindingNorm
+import RoundedClocksExt.LZEvolSharp
+import RoundedClocksExt.LZIcc
