@@ -291,7 +291,7 @@ theorem theorem_exp [NeZero d] {ρ₀ h w' : ℝ} (hρ₀ : 0 < ρ₀) (hh : 0 �
   obtain ⟨E, hEan, hEh, hEb, hU⟩ := h T hT hT₀
   exact ⟨E, ⟨hEan, hEh⟩, hEb, hU⟩
 
-/-- **Lemma 3.6 (`lem:anstep`), analytic correction step.** Both clauses of eq. `eq:analytic-step`.
+/-- **Lemma `lem:anstep`, analytic correction step.** Both clauses of eq. `eq:analytic-step`.
 Lean's `E` is the paper's correction `𝒞_i`, `ε = 1/T` is the cell length, `δ > 0` is the Cauchy margin
 (the paper's `ε`), `δE = expCorr H E ε` is the update `𝒞_{i+1} − 𝒞_i` and `expDefect H E ε` is the
 defect `ℰ_i`, with `d_i ≤ δ₀` on `[0,1]_{ρ−ε/2}`. Then (first clause) `‖𝒞_{i+1} − 𝒞_i‖ ≤ κ(w')δ₀`, and
@@ -317,7 +317,7 @@ theorem lemma_anstep [NeZero d] {ρ₀ ρ ε h : ℝ} {H E : ℂ → 𝕄} (hε 
   ⟨fun _ hz ↦ norm_expCorr_le hρ hw' hwidth hε hD hz, fun _ hz ↦
     norm_expDefect_step_le hε hρ hh hHan hHsym hH' hw'0 hw' hwidth hEan hEh he₀ hE hD hδ hρ₁ hV hV4 hz⟩
 
-/-- **Lemma 3.6 (`lem:anstep`), the analytic correction step, as printed.** Let `ρ₀ > 0`, `h ≥ 0`,
+/-- **Lemma `lem:anstep`, the analytic correction step, as printed.** Let `ρ₀ > 0`, `h ≥ 0`,
 `0 ≤ w < 2π`. There are `C′ ≥ 0` and `T₀ > 0`, depending only on `ρ₀, h, w`, such that the following holds for
 every real `T ≥ T₀`. Let `H` satisfy the analytic setting `AnalyticHyp ρ₀ h w H` (analytic on `[0,1]_{ρ₀}`, `H(z̄)^† = H(z)`,
 `‖H′‖ ≤ h`, `‖ad_{H(z)}‖ ≤ w`); let the correction `E` (the paper's `𝓒_i`) satisfy `AnalyticCorrection ρ E`
