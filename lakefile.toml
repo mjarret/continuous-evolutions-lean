@@ -1,20 +1,26 @@
-name = "roundedClocksExt"
-version = "0.1.0"
-defaultTargets = ["RoundedClocksExt", "Killing"]
+name = "continuousEvolutions"
+version = "1.0.0"
+defaultTargets = ["ContinuousEvolutions"]
 
 [leanOptions]
 weak.linter.mathlibStandardSet = true
 
-# Working copy of the published formalization of arXiv:2610.06541 (v1.0.0, commit 621f405), vendored so the
-# Killing-form refactor may modify it. The frozen original is the published v1.0.0 tag of
-# https://github.com/mjarret/products-of-unitaries-lean; statement changes against it are logged in
-# docs/STATEMENT-CHANGES.md.
+# Version 1.1.0 of the Lean library for the earlier paper "Rounded clocks and finite precision"
+# (arXiv:2610.06541). A few of its lemmas, on the argument of a complex number, on integrals of
+# derivatives, and on finite sums, are used here. README.md lists them.
 [[require]]
 name = "unitaryProducts"
-path = "vendor/unitaryProducts"
+git = "https://github.com/mjarret/products-of-unitaries-lean"
+rev = "v1.1.0"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.28.0"
 
 [[lean_lib]]
-name = "RoundedClocksExt"
+name = "ContinuousEvolutions"
 
 [[lean_lib]]
-name = "Killing"
+name = "Axioms"
+roots = ["scripts.Axioms"]

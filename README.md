@@ -1,93 +1,210 @@
-# Lean formalization of "Rounded clocks at every order"
+# Products of unitaries as continuous evolutions
 
-This repository formalizes the numbered statements of the paper (`paper/main.tex`) in Lean 4
-(`lean-toolchain`: Lean v4.28.0, Mathlib as pinned in `lake-manifest.json`). It builds on the published
-formalization of the earlier paper ([RC], arXiv:2610.06541), vendored under `vendor/unitaryProducts`.
+This is a Lean 4 library with proofs of the results of *Products of Unitaries as Continuous
+Evolutions: A Transfer Principle* by Prabal Adhikari and Michael Jarret. It covers every numbered
+definition, theorem, lemma, corollary, and remark of the paper, Theorems A and B of its
+introduction, and the main numbered equations of its proofs.
 
-## Where to start reading
+## What the paper proves
 
-* `RoundedClocksExt/Paper/Basic.lean` names the paper's objects: Hermitian families on `[0,1]`, the
-  evolution `𝐔` of `H(t/T)` and the two-time evolution `U(t₁ ← t₀)`, the `T`-step product, the
-  rounded clock `V(T)`, width, non-aliasing and margin (eq. `eq:na`), the cell average and `κ`, the
-  corrections `Φ_n` (Magnus form, with the Dyson-form bridge `Φ_eq_ΦDyson`), the hypothesis bundles `JetBound`, `WidthHyp` (the paper's `W(K, w, b)`), `MarginHyp`, the corrections on a general interval `ΦOn D`/`ΦDysonOn D` (bridge `ΦOn_eq_ΦDysonOn`), the multipliers `ℓ_j` (`ell`), the corrected Hamiltonian `H_K`, the
-  sample corrections `Ψ_n`, folds, bands. The standing hypotheses are bundled as structures
-  (`Width H w`, `NonAliasedFamily H`, `NonAliasedOn D H` (Appendix A, any interval `D`), `Margin H η`,
-  `FlatEnds H`, `IsFold H a w F`, `IsWalkFold W c w F` (the fold of a walk along a continuous cut),
-  `AnalyticHyp ρ₀ h w H` and `AnalyticCorrection ρ E` (Theorem 3.5, Lemma 3.6)). Every name is an
-  abbreviation of an object of the development, so a statement in this vocabulary *is* the statement
-  of the underlying declaration.
-* `RoundedClocksExt/Paper/Statements.lean` has one theorem per numbered statement of the paper, named
-  after it, with the paper's statement in its docstring, each proved by the development's
-  declarations in a line or two. Importing this one module gives every numbered statement.
-  `Paper/AliasedExample.lean` holds only the computations for the concrete family of Example 3.3.
-* Where a Lean statement differs from the paper's (stronger, more general, a cited theorem taken as a
-  hypothesis, or a part not formalized as one declaration) the docstring says so; the full list is in
-  `docs/PAPER-LEAN-DIFF.md`.
+Let H(s), 0 ≤ s ≤ 1, be a smooth family of bounded Hermitian operators, and let T be a positive
+integer. The paper compares the product of the unitaries exp(−iH(j/T)) for j = 1, …, T − 1 with the
+solution of a Schrödinger equation. It assumes that no two points of the spectrum of any H(s)
+differ by a nonzero multiple of 2π, and calls such a family non-aliased. It assumes no spectral
+gap.
 
-## Paper statement → declaration
+* **Theorem A.** There are Hermitian corrections Y₁, Y₂, …, where Yₙ(s) depends only on H(s) and
+  its first n derivatives at s. For every K ≥ 2, the product is within O(T^(1−K)) in operator norm
+  of the evolution of H + Y₁/T + ⋯ + Y_(K−1)/T^(K−1), run at speed 1/T from time 1/2 to time
+  T − 1/2.
+* **Theorem B.** Let W(s) be smooth unitaries whose spectra split into two groups that move
+  continuously and stay apart, and let P(s) be the spectral projection for the first group. The
+  product of the W(j/T) carries projections close to P(s) with error O(T^(1−K)). If the derivatives
+  of P of orders 1, …, m − 1 vanish at s = 0 and s = 1, the product that starts with W(0) carries
+  the range of P(0) into the range of P(1) up to an error O(T^(−m)).
 
-| paper | label | Lean |
-|---|---|---|
-| A (intro) | `introthm:all` | `RoundedClocksExt.Paper.theorem_all_nonAliased` (Statements.lean:95), `RoundedClocksExt.Paper.theorem_all_width` (Statements.lean:83) (the dimension-free width clause) |
-| B (intro) | `introthm:explicit` | `RoundedClocksExt.Paper.theorem_linid` (Statements.lean:398), `RoundedClocksExt.Paper.theorem_explicit_display` (Statements.lean:421), `RoundedClocksExt.Paper.theorem_explicit` (Statements.lean:412) |
-| C (intro) | `introthm:vals` | `RoundedClocksExt.Paper.theoremC_any_hamiltonian` (Statements.lean:568), `RoundedClocksExt.Paper.theorem_vals_width` (Statements.lean:461), `RoundedClocksExt.Paper.theoremC_free_arc` (Statements.lean:546) (any H; width with F = H, Ψ₁ = −Φ₁, dimension-free; free arc) |
-| Theorem 3.1 (i), (ii) | `thm:all` | `RoundedClocksExt.Paper.theorem_all_width` (Statements.lean:83), `RoundedClocksExt.Paper.theorem_all_nonAliased` (Statements.lean:95) |
-| Corollary 3.2 | `cor:fold` | `RoundedClocksExt.Paper.corollary_fold_paper` (Statements.lean:164); general form `RoundedClocksExt.Paper.corollary_fold` (Statements.lean:109) |
-| Example 3.3 | `ex:aliased` | `RoundedClocksExt.Paper.example_aliased_concrete` (Statements.lean:197), `RoundedClocksExt.Paper.example_aliased` (Statements.lean:183) |
-| Proposition 3.4 | `prop:unique` | `RoundedClocksExt.Paper.proposition_unique` (Statements.lean:261) |
-| Theorem 3.5 | `thm:exp` | `RoundedClocksExt.Paper.theorem_exp` (Statements.lean:281) |
-| Lemma 3.6 | `lem:anstep` | `RoundedClocksExt.Paper.lemma_anstep_printed` (Statements.lean:329) (as printed); explicit form `RoundedClocksExt.Paper.lemma_anstep` (Statements.lean:302) |
-| Theorem 4.1 | `thm:linid` | `RoundedClocksExt.Paper.theorem_linid` (Statements.lean:398) (printed ℓ_j form); cell form `RoundedClocksExt.Paper.theorem_linid_cell` (Statements.lean:377) |
-| Theorem 4.2 | `thm:explicit` | `RoundedClocksExt.Paper.theorem_explicit_display` (Statements.lean:421) (the displayed Φ_m = Φ_m^tr + Σ_p φ_p P_p); `RoundedClocksExt.Paper.theorem_explicit` (Statements.lean:412) |
-| Proposition 4.3 | `prop:closed` | `RoundedClocksExt.Paper.proposition_closed` (Statements.lean:436), `RoundedClocksExt.Paper.proposition_closed_kappa` (Statements.lean:448) |
-| Theorem 5.1 (i), (ii) | `thm:vals` | `RoundedClocksExt.Paper.theorem_vals_width` (Statements.lean:461), `RoundedClocksExt.Paper.theorem_vals_margin` (Statements.lean:475) |
-| Corollary 5.2 | `cor:count` | `RoundedClocksExt.Paper.corollary_factor_count` (Statements.lean:511), `RoundedClocksExt.Paper.corollary_factor_count_margin` (Statements.lean:527) |
-| Theorem 5.3 | `thm:anyH` | `RoundedClocksExt.Paper.theoremC_any_hamiltonian` (Statements.lean:568), `RoundedClocksExt.Paper.theoremC_free_arc` (Statements.lean:546) |
-| Proposition 5.4 (i), (ii) | `prop:ends` | `RoundedClocksExt.Paper.proposition_ends_flat` (Statements.lean:588), `RoundedClocksExt.Paper.proposition_ends_one` (Statements.lean:597) |
-| Theorem 6.1 (i), (ii) | `thm:dat` | `RoundedClocksExt.Paper.theorem_dat` (Statements.lean:611), `RoundedClocksExt.Paper.theorem_dat_walk` (Statements.lean:1026) |
-| Corollary 6.2 | `cor:eig` | `RoundedClocksExt.Paper.corollary_eig` (Statements.lean:622) |
-| Lemma A.1 | `lem:corr` | `RoundedClocksExt.Paper.lemma_corr` (Statements.lean:779) |
-| Lemma A.2 | `lem:reg` | `RoundedClocksExt.Paper.lemma_reg` (Statements.lean:787) |
-| Lemma A.3 | `lem:jet` | `RoundedClocksExt.Paper.lemma_jet` (Statements.lean:798) |
-| Lemma A.4 | `lem:param` | `RoundedClocksExt.Paper.lemma_param` (Statements.lean:810) |
-| Lemma A.5 | `lem:cellexp` | `RoundedClocksExt.Paper.lemma_cellexp_on` (Statements.lean:858); global-continuity form `RoundedClocksExt.Paper.lemma_cellexp` (Statements.lean:821) |
-| Lemma B.1 | `lem:maj` | `RoundedClocksExt.Paper.lemma_maj` (Statements.lean:900) |
-| Lemma B.2 | `lem:regbound` | `RoundedClocksExt.Paper.lemma_regbound` (Statements.lean:911) |
-| Lemma B.3 | `lem:foldreg` | `RoundedClocksExt.Paper.lemma_foldreg` (Statements.lean:923), `RoundedClocksExt.Paper.lemma_foldreg_flat` (Statements.lean:932) |
-| Lemma B.4 | `lem:foldbound` | `RoundedClocksExt.Paper.lemma_foldbound` (Statements.lean:944) |
-| Lemma B.5 | `lem:uniform-switching` | `RoundedClocksExt.Paper.lemma_uniform_switching` (Statements.lean:994) |
-| Theorem `res` (restored 2026-11-19) | `thm:res` | `RoundedClocksExt.Paper.theorem_res_variation` (Statements.lean:689): resonance.tex's variation estimate as displayed (the paper's printed thm:res is the rates form, `Paper.theorem_res`, next row) (Assumption (R), sublevel sets with finitely many components, `Var(1/(λ̃_p − λ̃_q))`); core `thm_res_var` (AllOrdersVariation.lean:249) |
-| Corollary `rates` | `cor:rates` | `RoundedClocksExt.Paper.corollary_rates` (Statements.lean:743) = `RoundedClocksExt.Paper.theorem_res` (Statements.lean:648; the paper's printed `thm:res` in sections/7-resonance.tex is this rates form) (rates `T^{-β}` at aliased crossings, from a cut); core `thm_res_rates_cut` (AllOrdersResCut.lean:181) |
-| Theorem `lz` (restored 2026-11-19) | `thm:lz` | `RoundedClocksExt.Paper.theorem_lz` (Statements.lean:1159; alias `theorem_lz_Icc` :1169): hypothesis (LZ) as printed (`H ∈ C⁴[0,1]` Hermitian, simple spectrum, a cut, one transversal aliased crossing); spectral data built from `H`; all three displays with `C(2 + log T)/T` and the evolution's `C/T`; core `LZ.lz_theorem_Icc` (LZIcc.lean:329), `LZ.LZHolds` (LZIcc.lean:200). Spectral-data forms: `Paper.theorem_lz_cut` (Statements.lean:1113, winding fold of the cut, no first-order hypothesis; core `LZ.lz_theorem_cut_sharp`, LZEvolSharp.lean:259) and `Paper.theorem_lz_selected` (Statements.lean:1071, selected fold with `FoldFirstOrder` as hypothesis; core `LZ.lz_theorem`, LZHamNorm.lean:530) |
+## Where to start
 
-Not in the current paper (kept, proved): the oscillatory Duhamel lemma `lemma_osc` (Statements.lean:961).
+Theorem A is `exists_corrections_all_orders` in
+[TransferAllOrders.lean](ContinuousEvolutions/Statements/TransferAllOrders.lean), and Theorem B
+is `adiabatic_transport_of_partition` in
+[TransportSpectralGroups.lean](ContinuousEvolutions/Statements/TransportSpectralGroups.lean).
+Then read their full versions, `interiorProduct_sub_evolution` (Theorem 3.3) in
+[InteriorProduct.lean](ContinuousEvolutions/Statements/InteriorProduct.lean) and
+`adiabatic_transport` (Theorem 6.1) in
+[AdiabaticTransport.lean](ContinuousEvolutions/Statements/AdiabaticTransport.lean). The files
+that [Definitions.lean](ContinuousEvolutions/Definitions.lean) lists define their terms, in the
+paper's order.
 
-## The one cited theorem taken as a hypothesis
+The [statement index](THEOREMS.md) translates the paper's symbols into Lean and lists each
+statement of the paper with its declaration.
 
-The second adiabatic (switching) theorem of Jansen, Ruskai and Seiler (J. Math. Phys. 48, 2007,
-Theorem 2) is stated in Lean exactly in the source's form as the proposition `JRSSecondAdiabatic`
-(`RoundedClocksExt/AllOrdersCorDat.lean`) and enters Theorem 6.1, Corollary 6.2, Example 3.3 and
-Lemma B.5 as an explicit hypothesis `(hJRS : JRSSecondAdiabatic)`. It is not an axiom.
+If you are new to Lean: a theorem is written `theorem name (hypotheses) : conclusion := by proof`.
+The comment above it, between `/--` and `-/`, gives the statement in words. To see what has been
+proved, read up to the `:=` that begins the proof, usually followed by `by`. Lean checks everything
+after it. Some conclusions begin by naming an object. In Theorem B, for example, `let P := …` names
+the spectral projection that the two estimates below it use.
 
-## Building
+## Layout
 
+* **[Statements](ContinuousEvolutions/Statements)** has one file for each theorem, lemma,
+  corollary, and remark of the paper, with its statement and proof.
+* **[Definitions](ContinuousEvolutions/Definitions)** has one file for each numbered definition
+  of the paper, and files for the other notions that the statements use.
+* The other folders hold the supporting lemmas and the numbered equations of one section each:
+  [Preliminaries](ContinuousEvolutions/Preliminaries) for Section 2,
+  [Matching](ContinuousEvolutions/Matching) for Section 3,
+  [Corrections](ContinuousEvolutions/Corrections) for Section 4,
+  [Logarithm](ContinuousEvolutions/Logarithm) for Section 5, and
+  [Adiabatic](ContinuousEvolutions/Adiabatic) for Section 6. The file with the name of a folder
+  imports the whole section.
+
+The [statement index](THEOREMS.md) follows the paper's order.
+
+`import ContinuousEvolutions` loads the whole library.
+
+## Links from the paper
+
+Each numbered statement of the paper links to the place in this library where it is stated.
+[scripts/links.tsv](scripts/links.tsv) lists these places. Their files and lines stay the same when
+the library changes, so the links of every version of the paper lead to the right statement.
+`python3 scripts/check_links.py` checks this. When changing the library,
+
+* leave everything above a listed statement in its file as it is, and put new imports and lemmas in
+  a supporting file,
+* keep every listed file, even if the paper no longer uses its statement, and
+* give a new numbered statement a file of its own and a new line in the list.
+
+## Conventions
+
+* **Operators.** In the main statements, `Op` abbreviates `E →L[ℂ] E`, the bounded operators on a
+  complex Hilbert space `E` of any dimension. For d × d matrices, take `E` to be
+  `EuclideanSpace ℂ (Fin d)`. Some statements assume `Nontrivial E`, that is
+  E ≠ 0, as the paper does throughout. Many definitions and lemmas are stated for any complex
+  C⋆-algebra `A`.
+* **Families on [0,1].** A family H(s) is a function `H : ℝ → Op` on the whole real line, because
+  this is easier to use in Lean. Regularity, spectral conditions, and estimates concern only its
+  values on `Icc 0 1`, the closed interval [0,1]. The files write this interval as `I₀`.
+* **Derivatives.** Derivatives are taken in norm within [0,1], so they are one-sided at 0 and 1.
+  `derivOrder j H s` is the j-th derivative, and `ContDiffOn ℝ K H (Icc 0 1)` says that H is in
+  C^K[0,1]. With `∞` in place of `K` it says that H is smooth. The Hamiltonian of Remark 4.6
+  is given by a formula near [0,1], and its statement uses ordinary derivatives.
+* **Values outside the domain.** Lean functions are defined everywhere, so an expression without a
+  meaning in the paper still has a value. A derivative where the function is not differentiable,
+  the supremum of a set of reals that is empty or has no upper bound, a quotient by zero, and the
+  inverse `Ring.inverse` of an operator that is not invertible are all 0. The evolution of a family
+  without a solution is the constant 1, and the values of `evolution H a b` outside [a,b] are not
+  specified. The hypotheses of the statements exclude these cases, or the statement holds for them
+  too.
+* **Evolutions between two times.** `evolutionBetween U t₁ t₀` is `U t₁ * star (U t₀)`. The
+  adjoint is the inverse because the evolutions are unitary, which
+  `IsEvolution.between_eq_mul_inverse` proves.
+* **Order estimates.** A bound f(T) = O(T^(1−K)) is `IsBigOInvPow f (K - 1)`: one constant C > 0
+  gives f(T) ≤ C/T^(K−1) for every integer T ≥ 1. The constant may depend on everything chosen
+  before it, such as H and K, but not on T.
+* **The order K.** Sums over n < K are sums over `Finset.range K`, and `Finset.Icc 1 (K - 1)` is the
+  set {1, …, K − 1}. A Taylor polynomial of Definition 4.2 records K as `S.k + 1`.
+
+## Results from the literature
+
+There are no axioms besides Lean's own. The known results that the paper's proofs use are proved here, in
+the generality needed, or come from [Mathlib](https://github.com/leanprover-community/mathlib4), as
+follows. Corollary 6.2 takes the paths that Kato's theorem provides as given, as explained after the
+table.
+
+| Result | Used for | In Lean |
+| --- | --- | --- |
+| Nenciu, *Linear adiabatic theory. Exponential estimates*, Theorem 1(a) and §4(b), for bounded Hamiltonians | Theorem 6.1 | `Superadiabatic.exists_superadiabatic_projection` in [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean) constructs the projections, and `Superadiabatic.transportError_of_defect` in [Adiabatic/Evolution.lean](ContinuousEvolutions/Adiabatic/Evolution.lean) bounds their transport |
+| Nenciu, (2.2)–(2.5), (2.45), and (2.53), the recursion and the projections | Theorem 6.1 | `Superadiabatic.coefficient` in [Adiabatic/Recursion.lean](ContinuousEvolutions/Adiabatic/Recursion.lean) is the recursion. In [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean), `Superadiabatic.partialSum` is the sum, and `Superadiabatic.exists_superadiabatic_projection` gives its spectral projection near 1 |
+| Nenciu, (2.1), smoothness of the spectral projection | Theorem 6.1 | `Superadiabatic.spectral_projection_regular` in [Adiabatic/Preparation.lean](ContinuousEvolutions/Adiabatic/Preparation.lean) |
+| Dieudonné, (10.8.4), existence and uniqueness for linear differential equations | Definition 2.1 | `exists_evolution`, `IsEvolution.unique` in [Preliminaries.lean](ContinuousEvolutions/Preliminaries.lean) |
+| The bound from Duhamel's formula | Lemma 3.5 | `duhamel` in [Preliminaries/Paths.lean](ContinuousEvolutions/Preliminaries/Paths.lean) |
+| Duhamel's formula for constant generators | Lemma 4.3 | `deriv_relative` and `center_evol` in [Corrections/JetExp.lean](ContinuousEvolutions/Corrections/JetExp.lean) give the integral equations after factoring out the constant evolution |
+| Dieudonné, (10.5.1.3), Gronwall's lemma | Lemmas 4.3 and 4.4 | In [Corrections/DysonMajorant.lean](ContinuousEvolutions/Corrections/DysonMajorant.lean), `norm_change_le` applies Mathlib's `norm_le_gronwallBound_of_norm_deriv_right_le`, and `fromCenter_compare` proves the comparison by finite Picard iteration |
+| Dieudonné, (8.11.2), smoothness of integrals in a parameter | Lemma 3.6 | `reads_dyson` in [Matching/Derivatives.lean](ContinuousEvolutions/Matching/Derivatives.lean), where integration is the bounded linear map `primitive` on continuous paths |
+| Dieudonné, (8.14.2), Taylor's formula | Lemma 3.5 | `norm_sub_taylorWithinEval_le` in [Matching/Taylor.lean](ContinuousEvolutions/Matching/Taylor.lean) |
+| Müger, Proposition 2.2(iii), the exponential of the adjoint map | equation (2.2) | `exp_smul_adjointMap_apply` in [Preliminaries/Exponential.lean](ContinuousEvolutions/Preliminaries/Exponential.lean) |
+| Wiebe, Berry, Høyer, and Sanders, arXiv v2, (38), errors of unitary factors add | equation (3.4) | `interior_product_error` in [Matching/Dyson.lean](ContinuousEvolutions/Matching/Dyson.lean) |
+| Nachtergaele, Sims, and Young, arXiv v2, (2.39)–(2.41), the interaction picture | equation (3.8) | `IsUnitaryPath.in_rotating_frame` in [Matching/Dyson.lean](ContinuousEvolutions/Matching/Dyson.lean) |
+| Nachtergaele, Sims, and Young, arXiv v2, (2.12), the Dyson series | Definition 3.4 | `hasSum_approximateEvolution` in [Matching/Generator.lean](ContinuousEvolutions/Matching/Generator.lean) |
+| Embry and Rosenblum, Theorem 3.2, the spectrum of the adjoint map, and Glück, Theorem 7.2.4(a), spectral mapping | invertibility of sinc(ad H/2) | `average_spectrum`, `sub_mem_adjointMap_spectrum` in [Matching/Spectrum.lean](ContinuousEvolutions/Matching/Spectrum.lean) |
+| Neeb, Example II.1.4, smoothness of inversion | Lemma 3.6 | Mathlib, `contDiffAt_ringInverse` |
+| Glück, Theorem 7.2.4, Proposition 8.4.5, and Remark 8.4.7, functional calculus | Theorem 5.2 | Mathlib's continuous functional calculus, with the contour integral (5.1) in [Logarithm/CutContour.lean](ContinuousEvolutions/Logarithm/CutContour.lean) |
+
+One citation enters differently. The proof of Corollary 6.2 cites Kato for the fact that the
+eigenvalues of a continuous family of matrices can be numbered along continuous paths. In Lean, the
+paths are part of what is given: `leakage_of_flat` takes finitely many continuous functions whose
+values at s make up the spectrum of W(s). That every smooth family of unitary matrices has such
+paths is not proved here.
+
+### The earlier library
+
+The library also imports version 1.1.0 of
+[products-of-unitaries-lean](https://github.com/mjarret/products-of-unitaries-lean), the
+formalization of Michael Jarret's *Rounded clocks and finite precision*
+([arXiv:2610.06541](https://arxiv.org/abs/2610.06541)). It uses none of the main theorems of that
+paper, only the following declarations, all in the namespace `UnitaryProducts`.
+
+* The branch `argBranch` of minus the argument on its slit plane `argDomain`, with five lemmas
+  about it (`argBranch_exp_mul_I`, `conj_argBranch`, `continuousOn_argBranch`,
+  `exp_mul_I_mem_argDomain`, `exp_neg_I_mul_argBranch`), for the logarithms of Section 5.
+* Two facts on integrals: `Paper.UnitStepsProse.path_sub_eq_integral`, a form of the fundamental
+  theorem of calculus, and `PaperProof.uniform_even_integral`, the integral of an even function over
+  a symmetric interval.
+* Four elementary lemmas: `Separation.zero_or_sin_half_ne_zero` and
+  `Paper.ne_two_pi_mul_of_abs_lt` on multiples of 2π, `Paper.unit_sample_mem_le`, which says that
+  j/T is in [0,1] for j ≤ T, and `PaperProof.sum_Icc_one_eq_sum_range`, which shifts the index of a
+  finite sum.
+
+## What is not formalized
+
+The running text is formalized only where a statement or a proof needs it. The following claims of
+the paper are not.
+
+* **Section 1.** The bound by a constant and the rounded clock of the earlier paper, the transfer
+  to general sums ∑ AₖXBₖ, the rescaling that makes every smooth family non-aliased, the example
+  with Pauli matrices, the choice K = ⌊(T/c)^(1/a)⌋ for Gevrey families, and the consequences for
+  other theorems of An, Costa, and Berry. Corollary 6.2 proves their conjecture for smooth unitary
+  matrices with given continuous eigenvalue paths.
+* **Section 3.** The remark that the terms T⁻ᵐαₘ(s) sum to at most 1 for T ≥ L(s), the formula for
+  the matrix entries of sinc(ad H/2) in an eigenbasis of H, from the introduction and Figure 1, and
+  the reading of (3.13) as a derivative of the exponential.
+* **Section 4.** The remark that H changes by at most 1/(5κ) within 2κK steps, and the statement
+  that Yₙ = 0 for odd n in the example of Remark 4.6.
+* **Section 6.** The remark that the evolution of H(t/T) in general carries P only up to O(1/T).
+* **Figures 3 and 5.** The computed values.
+* **Section 7.** The discussion, including its lower bound on T, its claims about other paths and
+  irregular steps, and the formula Y₁ = i[H,B].
+
+## Build
+
+Install Lean through [elan](https://github.com/leanprover/elan), then run in this directory:
+
+```sh
+lake exe cache get
+lake build
 ```
-lake exe cache get      # Mathlib cache
-lake build              # builds RoundedClocksExt, Killing and the vendored UnitaryProducts
-lake build RoundedClocksExt.Paper.Statements   # only the paper layer and what it needs
+
+The first command downloads the compiled Mathlib. The second compiles the earlier library and this
+one. Lean and Mathlib are pinned to version 4.28.0, and
+[lake-manifest.json](lake-manifest.json) records the exact commits.
+
+## Checking the build
+
+`lake build` fails if Lean rejects a proof, and it warns about an unfinished one. After it, three
+scripts print more:
+
+```sh
+lake env lean scripts/Axioms.lean       # the axioms on which the library depends
+lake env lean scripts/Statements.lean   # the statement table, as Lean prints it
+lake env lean scripts/DeadCode.lean     # unused declarations, apart from notation, if there are any
 ```
 
-## Axioms
+The first fails if a declaration of the library depends on an axiom other than `propext`,
+`Classical.choice`, and `Quot.sound`, the three standard axioms of Lean. An unfinished proof would
+show up there as the axiom `sorryAx`.
 
-Every theorem of `Statements.lean` depends only on Lean's standard axioms
-`[propext, Classical.choice, Quot.sound]`. To check, run `#print axioms` on each name in a file that
-imports `RoundedClocksExt.Paper.Statements`, for example
+## License and citation
 
-```
-import RoundedClocksExt.Paper.Statements
-#print axioms RoundedClocksExt.Paper.theorem_all_nonAliased
-```
-
-The list of names is `scripts/gates/itemP.txt` (every `theorem` of `Paper/Basic.lean`, `Paper/Statements.lean` and
-`Paper/AliasedExample.lean`, 76 names); `scripts/gates/axioms.sh scripts/gates/itemP.txt` runs
-the check for all of them. There is no `sorry` and no `axiom` declaration in the build.
+The code is released under the [Apache License 2.0](LICENSE). Citation metadata is in
+[CITATION.cff](CITATION.cff).

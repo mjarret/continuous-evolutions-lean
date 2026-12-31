@@ -1,2 +1,3 @@
 .lake/
-build/
+*.olean
+build.log

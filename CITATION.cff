@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using this formalization."
+title: "Lean formalization of Products of Unitaries as Continuous Evolutions: A Transfer Principle"
+authors:
+  - family-names: Adhikari
+    given-names: Prabal
+  - family-names: Jarret
+    given-names: Michael
+license: Apache-2.0
+type: software
+version: 1.0.0
+preferred-citation:
+  type: unpublished
+  title: "Products of Unitaries as Continuous Evolutions: A Transfer Principle"
+  authors:
+    - family-names: Adhikari
+      given-names: Prabal
+    - family-names: Jarret
+      given-names: Michael
