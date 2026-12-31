@@ -1,7 +1,7 @@
 # Statement index
 
-The statements of Prabal Adhikari and Michael Jarret, *Products of Unitaries as Continuous
-Evolutions: A Transfer Principle*, each with the Lean declaration that states it. The first table
+The statements of Prabal Adhikari and Michael Jarret, *Discrete Quantum Dynamics as Hamiltonian
+Evolution: A Transfer Principle*, each with the Lean declaration that states it. The first table
 gives the Lean names of the paper's main symbols. The second lists the statements in the paper's
 order, after Theorems A and B.
 

@@ -1,7 +1,7 @@
 # Products of unitaries as continuous evolutions
 
-This is a Lean 4 library with proofs of the results of *Products of Unitaries as Continuous
-Evolutions: A Transfer Principle* by Prabal Adhikari and Michael Jarret. It covers every numbered
+This is a Lean 4 library with proofs of the results of *Discrete Quantum Dynamics as Hamiltonian
+Evolution: A Transfer Principle* by Prabal Adhikari and Michael Jarret. It covers every numbered
 definition, theorem, lemma, corollary, and remark of the paper, Theorems A and B of its
 introduction, and the main numbered equations of its proofs.
 

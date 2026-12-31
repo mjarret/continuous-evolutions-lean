@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite the paper when using this formalization."
-title: "Lean formalization of Products of Unitaries as Continuous Evolutions: A Transfer Principle"
+title: "Lean formalization of Discrete Quantum Dynamics as Hamiltonian Evolution: A Transfer Principle"
 authors:
   - family-names: Adhikari
     given-names: Prabal
@@ -11,7 +11,7 @@ type: software
 version: 1.0.0
 preferred-citation:
   type: unpublished
-  title: "Products of Unitaries as Continuous Evolutions: A Transfer Principle"
+  title: "Discrete Quantum Dynamics as Hamiltonian Evolution: A Transfer Principle"
   authors:
     - family-names: Adhikari
       given-names: Prabal
