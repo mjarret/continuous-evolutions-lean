@@ -94,16 +94,6 @@ theorem IsSpectral.fixed {H P : A} (spec : IsSpectral H P) :
   rw [eq]
   exact comm.cfc (by rw [herm.star_eq]; exact comm) _
 
-/-- The fixed circles give the unique nearby commuting projection. -/
-theorem IsSpectral.branch {H P : A} (spec : IsSpectral H P) :
-    ∃ f : A → A, ContDiffAt ℝ ∞ f H ∧ f H = P ∧ ∀ᶠ x : A × A in 𝓝 (H, P),
-      IsHamiltonian x.1 → IsStarProjection x.2 → Commute x.1 x.2 → f x.1 = x.2 := by
-  obtain ⟨Γ, smooth, eq, near⟩ := spec.fixed
-  refine ⟨riesz Γ, smooth, eq, ?_⟩
-  filter_upwards [near] with x hx herm proj comm
-  have h := hx herm
-  exact eq_of_close h.proj proj (h.central _ comm) (h.close.trans (by norm_num))
-
 /-- In Nenciu’s (2.3) the resolvent is (H − z)⁻¹. With (z − H)⁻¹ and positive
 circles the middle factor is [P,B] = P B (1−P) − (1−P) B P. The recursion
 multiplies this normalized integral by i, giving the factor 1/(2π).

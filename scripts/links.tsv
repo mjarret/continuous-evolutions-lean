@@ -21,5 +21,6 @@ IsGevreyWith	ContinuousEvolutions/Definitions/Gevrey.lean	21
 gevrey_comparison	ContinuousEvolutions/Statements/GevreyComparison.lean	24
 IsSplit	ContinuousEvolutions/Definitions/Split.lean	21
 split_iff_logarithm	ContinuousEvolutions/Statements/UnitaryLogarithm.lean	24
+coefficient_bound	ContinuousEvolutions/Statements/CoefficientBound.lean	22
 adiabatic_transport	ContinuousEvolutions/Statements/AdiabaticTransport.lean	24
 leakage_of_flat	ContinuousEvolutions/Statements/VanishingDerivatives.lean	22

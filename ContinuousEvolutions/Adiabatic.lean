@@ -5,23 +5,21 @@ Authors: Prabal Adhikari, Michael Jarret
 -/
 module
 
-public import ContinuousEvolutions.Adiabatic.DerivativeBounds
+public import ContinuousEvolutions.Adiabatic.Coefficients
 public import ContinuousEvolutions.Adiabatic.Eigenvalues
 public import ContinuousEvolutions.Adiabatic.Endpoints
 public import ContinuousEvolutions.Adiabatic.Evolution
-public import ContinuousEvolutions.Adiabatic.Freezing
-public import ContinuousEvolutions.Adiabatic.JetFormula
+public import ContinuousEvolutions.Adiabatic.Expansion
 public import ContinuousEvolutions.Adiabatic.Leakage
-public import ContinuousEvolutions.Adiabatic.LocalEstimate
 public import ContinuousEvolutions.Adiabatic.Nenciu
 public import ContinuousEvolutions.Adiabatic.Preparation
 public import ContinuousEvolutions.Adiabatic.Recursion
 public import ContinuousEvolutions.Adiabatic.Riesz
-public import ContinuousEvolutions.Adiabatic.Scaling
 public import ContinuousEvolutions.Adiabatic.Separation
 public import ContinuousEvolutions.Adiabatic.SpectralFamily
 public import ContinuousEvolutions.Adiabatic.Superadiabatic
 public import ContinuousEvolutions.Statements.AdiabaticTransport
+public import ContinuousEvolutions.Statements.CoefficientBound
 public import ContinuousEvolutions.Statements.VanishingDerivatives
 
 /-!

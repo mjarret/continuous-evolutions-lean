@@ -6,8 +6,8 @@ Authors: Prabal Adhikari, Michael Jarret
 module
 
 public import ContinuousEvolutions.Adiabatic.Eigenvalues
-public import ContinuousEvolutions.Adiabatic.Evolution
-public import ContinuousEvolutions.Adiabatic.Preparation
+public import ContinuousEvolutions.Adiabatic.Expansion
+public import ContinuousEvolutions.Statements.CoefficientBound
 
 /-!
 # Adiabatic transport by the product
@@ -15,13 +15,13 @@ public import ContinuousEvolutions.Adiabatic.Preparation
 
 public section
 namespace ContinuousEvolutions
-open Set Filter Superadiabatic SpectralGroups
+open Set Filter Superadiabatic
 open scoped ContDiff Topology
 local notation "I₀" => Icc (0 : ℝ) 1
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 local notation "Op" => E →L[ℂ] E
 
-/-- **Theorem 6.1**. The interior product carries orthogonal projections between
+/-- **Theorem 6.2**. The interior product carries orthogonal projections between
 the half-step endpoints with error O(T^(1−K)). Up to O(T^(1−K)), the first K − 2
 derivatives of P, the jth weighted by T^(−j), bound the distance to P at each s
 and, at the endpoints, the leakage of the full product.
@@ -67,33 +67,96 @@ theorem adiabatic_transport {W P : ℝ → Op} (smooth : ContDiffOn ℝ ∞ W I�
     obtain ⟨b, hb, Q, dq, sq, start, C, hc, defect⟩ :=
       exists_superadiabatic_projection regular (k + 1)
     let pT (T : ℕ) (s : ℝ) := Q (1 / (T : ℝ), s)
+    let V (T : ℕ) := correctedEvolution (corrections H) (k + 2) T
+    have evol {T : ℕ} (ht : 1 ≤ T) (hz : 1 / (T : ℝ) ∈ Icc 0 b) {t₀ t₁ : ℝ}
+        (h₀ : t₀ ∈ Icc (0 : ℝ) T) (h₁ : t₁ ∈ Icc (0 : ℝ) T) (le : t₀ ≤ t₁) :
+        transportError (evolutionBetween (V T) t₁ t₀) (pT T (t₀ / T)) (pT T (t₁ / T)) ≤
+          (t₁ - t₀) * (C * (1 / (T : ℝ)) ^ (k + 2)) := by
+      obtain ⟨cg, hermG⟩ := corrected_regular herm reg.continuousOn hy T
+      have path := correctedEvolution_path herm reg.continuousOn hy ht
+      exact transportError_of_defect ht cg hermG path (smooth_slice dq hz)
+        (fun s hs ↦ defect (1 / (T : ℝ), s) ⟨hz, hs⟩) h₀ h₁ le
     have carry (T : ℕ) (ht : 1 ≤ T) (hz : 1 / (T : ℝ) ∈ Icc 0 b) :
         transportError (interiorProduct W T) (pT T (1 / (2 * T))) (pT T (1 - 1 / (2 * T))) ≤
           (M + C) / (T : ℝ) ^ (k + 1) := by
-      obtain ⟨cg, hermG⟩ := corrected_regular herm reg.continuousOn hy T
-      have u := correctedEvolution_path herm reg.continuousOn hy ht
-      have evol := transportError_of_defect (k := k + 1) ht cg hermG u (smooth_slice dq hz) hc
-        (fun s hs ↦ defect (1 / (T : ℝ), s) ⟨hz, hs⟩)
+      have tp : (0 : ℝ) < T := Nat.cast_pos.mpr ht
+      have one : (1 : ℝ) ≤ T := Nat.one_le_cast.mpr ht
+      have full := evol ht hz (t₀ := 1 / 2) (t₁ := T - 1 / 2) ⟨by norm_num, by linarith⟩
+        ⟨by linarith, by linarith⟩ (by linarith)
+      rw [show (1 / 2 : ℝ) / T = 1 / (2 * T) by rw [div_div],
+        show ((T : ℝ) - 1 / 2) / T = 1 - 1 / (2 * T) by field_simp] at full
+      have size : ((T : ℝ) - 1 / 2 - 1 / 2) * (C * (1 / (T : ℝ)) ^ (k + 2)) ≤
+          C / (T : ℝ) ^ (k + 1) := by
+        refine (mul_le_mul_of_nonneg_right (by linarith : (T : ℝ) - 1 / 2 - 1 / 2 ≤ T)
+          (by positivity)).trans_eq ?_
+        rw [pow_succ, one_div_pow]
+        field_simp
       have samples : interiorProduct W T = interiorProduct (sample H) T :=
         congrArg (orderedProd (T - 1)) (funext fun i ↦ eq (interior_mem ht i))
       have diff := (transfer T ht).2 _ _ (sq (1 / T, _) ⟨hz, (half_mem ht).1⟩).proj
         (sq (1 / T, _) ⟨hz, (half_mem ht).2⟩).proj
       rw [samples, add_div]
       exact (sub_le_iff_le_add.mp ((le_abs_self _).trans diff)).trans
-        (add_le_add (run T ht) evol)
-    -- (ii) Compare with the Hamiltonian commuting with P(s) and differentiate [H,P] = 0.
-    have h : IsDressing H P (k + 1) R Q b :=
-      ⟨has_inverse herm spec, reg, sp.continuousOn, hb.2.trans ha.2, regular.mono hb, base, dq, sq,
-        fun s hs ↦ (start s hs).trans (base s hs)⟩
-    obtain ⟨D, hd, close⟩ := pointwise_estimate h sp
+        (add_le_add (run T ht) (full.trans size))
+    -- (ii) One factor W(s) also carries the projection. Compare the coefficients of T⁻ⁿ.
+    have unitCarry (s : ℝ) (hs : s ∈ Ioo (0 : ℝ) 1) : CarriesUnit W Q (k + 2) s := by
+      obtain ⟨B, hB, each⟩ := Comparison.exists_uniform_bound (K := k + 1) (sm _) hy
+      refine ⟨B + C, by positivity, ?_⟩
+      have zero := tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)
+      have half : Tendsto (fun T : ℕ ↦ 1 / (2 * (T : ℝ))) atTop (𝓝 0) := by
+        simpa [mul_comm] using zero.div_const 2
+      filter_upwards [(inverse_time hb.1).eventually self_mem_nhdsWithin, eventually_ge_atTop 1,
+        half.eventually (ge_mem_nhds hs.1), half.eventually (ge_mem_nhds (sub_pos.mpr hs.2))]
+        with T hz ht lo hi
+      have tp : (0 : ℝ) < T := Nat.cast_pos.mpr ht
+      have cen : s ∈ Icc (1 / (2 * (T : ℝ))) (1 - 1 / (2 * (T : ℝ))) := ⟨lo, by linarith⟩
+      have mem : s ∈ I₀ := Ioo_subset_Icc_self hs
+      have e₀ : ((T : ℝ) * s - 1 / 2) / T = s + -1 / 2 * (1 / (T : ℝ)) := by field_simp; ring
+      have e₁ : ((T : ℝ) * s + 1 / 2) / T = s + 1 / 2 * (1 / (T : ℝ)) := by field_simp
+      have h : 1 / 2 * (1 / (T : ℝ)) = 1 / (2 * (T : ℝ)) := by rw [one_div_mul_one_div]
+      have m₀ : s + -1 / 2 * (1 / (T : ℝ)) ∈ I₀ := ⟨by linarith, by linarith [hs.2, hz.1]⟩
+      have m₁ : s + 1 / 2 * (1 / (T : ℝ)) ∈ I₀ := ⟨by linarith [hs.1, hz.1], by linarith⟩
+      have r₀ := (div_le_one tp).mp (e₀.trans_le m₀.2)
+      have r₁ := (div_le_one tp).mp (e₁.trans_le m₁.2)
+      have l₀ : 0 ≤ (T : ℝ) * s - 1 / 2 := by
+        linarith [(div_le_iff₀ (by positivity)).mp lo]
+      have unitary := evol ht hz ⟨l₀, r₀⟩ ⟨by linarith, r₁⟩ (by linarith)
+      rw [e₀, e₁, show (T : ℝ) * s + 1 / 2 - (T * s - 1 / 2) = 1 by ring, one_mul] at unitary
+      have near := (norm_sample_sub_unitEvolution hk herm (sm _) spec ht cen).trans
+        (mul_le_mul_of_nonneg_left (each T s cen) (by positivity))
+      rw [← one_div_pow, mul_comm] at near
+      have diff := transfer_of_comparison (X := sample H s)
+        (Y := unitEvolution (corrections H) (k + 2) T s) (sq (1 / T, _) ⟨hz, m₀⟩).proj
+        (sq (1 / T, _) ⟨hz, m₁⟩).proj
+      rw [eq mem, add_mul]
+      exact (sub_le_iff_le_add.mp ((le_abs_self _).trans diff)).trans (add_le_add near unitary)
+    have idem (x) (hx : x ∈ rectangle b) : Q x * Q x = Q x := (sq x hx).proj.1
+    let p (n : ℕ) : ℝ → Op := if n = 0 then P else parameterCoeff b Q n
+    have coeff (n : ℕ) {s : ℝ} (hs : s ∈ I₀) : parameterCoeff b Q n s = p n s := by
+      rcases n with _ | n
+      · rw [parameterCoeff_zero]
+        exact (start s hs).trans (base s hs)
+      rfl
+    have jets (j n : ℕ) {s : ℝ} (hs : s ∈ I₀) :
+        derivOrder j (parameterCoeff b Q n) s = derivOrder j (p n) s :=
+      iteratedDerivWithin_congr (fun _ ht ↦ coeff n ht) hs
+    have equations {n : ℕ} (hn : 1 ≤ n) (hK : n < k + 2) {s : ℝ} (hs : s ∈ I₀) :=
+      coefficient_equations hb.1 smooth dq idem unitCarry hn hK s hs
+    obtain ⟨G, hG, size⟩ := coefficient_bound (P := p) (K := k + 2) smooth unit pos split
+      (fun n _ _ ↦ (smooth_parameterCoeff hb.1 dq n).congr fun s hs ↦ (coeff n hs).symm)
+      (fun n hn hK s hs ↦ by simpa only [coeff _ hs, jets _ _ hs] using (equations hn hK hs).1)
+      (fun n hn hK s hs ↦ by simpa only [coeff _ hs] using (equations hn hK hs).2)
+    obtain ⟨D, hd, close⟩ := distance_of_coefficients hb.1 dq
+      (fun s hs ↦ (start s hs).trans (base s hs)) hG fun n hn hK s hs ↦
+        (congrArg norm (coeff n hs)).trans_le (by simpa [p] using size n hn hK s hs)
     obtain ⟨N, large⟩ := eventually_atTop.mp
-      (((inverse_time hb.1).eventually self_mem_nhdsWithin).and close)
+      ((inverse_time hb.1).eventually self_mem_nhdsWithin)
     -- For the finitely many other T take Π_T = P.
     let L (T : ℕ) := if N ≤ T then pT T else P
     have orth (T : ℕ) (_ : 1 ≤ T) (s : ℝ) (hs : s ∈ I₀) : IsStarProjection (L T s) := by
       unfold L
       split
-      · next hn => exact (sq (1 / T, s) ⟨(large T hn).1, hs⟩).proj
+      · next hn => exact (sq (1 / T, s) ⟨(large T hn), hs⟩).proj
       exact proj s hs
     let B := max (M + C) (2 * (N : ℝ) ^ (k + 1))
     have hb' : 0 < B := by unfold B; positivity
@@ -103,8 +166,8 @@ theorem adiabatic_transport {W P : ℝ → Op} (smooth : ContDiffOn ℝ ∞ W I�
       unfold L
       split
       · next hn =>
-        exact ⟨(carry T ht (large T hn).1).trans
-          (div_le_div_of_nonneg_right (le_max_left ..) (by positivity)), (large T hn).2⟩
+        exact ⟨(carry T ht (large T hn)).trans
+          (div_le_div_of_nonneg_right (le_max_left ..) (by positivity)), close T ht (large T hn)⟩
       next hn =>
         refine ⟨(transportError_le_two (interior_unitary unit ht) (proj _ (half_mem ht).1)
           (proj _ (half_mem ht).2)).trans ?_, fun s _ ↦ ?_⟩

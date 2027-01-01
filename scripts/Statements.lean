@@ -58,6 +58,7 @@ set_option format.width 100
 #check @ContinuousEvolutions.gevrey_comparison
 #print ContinuousEvolutions.IsSplit
 #check @ContinuousEvolutions.split_iff_logarithm
+#check @ContinuousEvolutions.coefficient_bound
 #check @ContinuousEvolutions.adiabatic_transport
 #check @ContinuousEvolutions.leakage_of_flat
 

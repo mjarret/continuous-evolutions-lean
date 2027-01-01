@@ -213,18 +213,6 @@ theorem corrections_jet_and_hermitian (n : ℕ) :
 theorem reads_correction (n : ℕ) : HasJetFormula n (fun H : ℝ → A ↦ corrections H n) :=
   (corrections_jet_and_hermitian n).1
 
-/-- The correction of order n has N − n continuous derivatives. -/
-theorem correction_regular {H : ℝ → A} {N : ℕ} (na : HasInverseAverage H)
-    (reg : ContDiffOn ℝ N H I₀) (n : ℕ) (hn : n ≤ N) :
-      ContDiffOn ℝ (N - n : ℕ) (corrections H n) I₀ :=
-  (reads_correction n).regular na reg hn
-
-/-- Every correction of a smooth family is smooth. -/
-theorem smooth_correction {F : ℝ → A} (na : HasInverseAverage F)
-    (sm : ∀ k : ℕ, ContDiffOn ℝ k F I₀)
-    (n k : ℕ) : ContDiffOn ℝ k (corrections F n) I₀ := by
-  simpa using correction_regular na (sm (k + n)) n (by omega)
-
 end
 
 end ContinuousEvolutions

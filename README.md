@@ -31,7 +31,7 @@ is `adiabatic_transport_of_partition` in
 [TransportSpectralGroups.lean](ContinuousEvolutions/Statements/TransportSpectralGroups.lean).
 Then read their full versions, `interiorProduct_sub_evolution` (Theorem 3.3) in
 [InteriorProduct.lean](ContinuousEvolutions/Statements/InteriorProduct.lean) and
-`adiabatic_transport` (Theorem 6.1) in
+`adiabatic_transport` (Theorem 6.2) in
 [AdiabaticTransport.lean](ContinuousEvolutions/Statements/AdiabaticTransport.lean). The files
 that [Definitions.lean](ContinuousEvolutions/Definitions.lean) lists define their terms, in the
 paper's order.
@@ -109,14 +109,14 @@ the library changes, so the links of every version of the paper lead to the righ
 
 There are no axioms besides Lean's own. The known results that the paper's proofs use are proved here, in
 the generality needed, or come from [Mathlib](https://github.com/leanprover-community/mathlib4), as
-follows. Corollary 6.2 takes the paths that Kato's theorem provides as given, as explained after the
+follows. Corollary 6.3 takes the paths that Kato's theorem provides as given, as explained after the
 table.
 
 | Result | Used for | In Lean |
 | --- | --- | --- |
-| Nenciu, *Linear adiabatic theory. Exponential estimates*, Theorem 1(a) and §4(b), for bounded Hamiltonians | Theorem 6.1 | `Superadiabatic.exists_superadiabatic_projection` in [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean) constructs the projections, and `Superadiabatic.transportError_of_defect` in [Adiabatic/Evolution.lean](ContinuousEvolutions/Adiabatic/Evolution.lean) bounds their transport |
-| Nenciu, (2.2)–(2.5), (2.45), and (2.53), the recursion and the projections | Theorem 6.1 | `Superadiabatic.coefficient` in [Adiabatic/Recursion.lean](ContinuousEvolutions/Adiabatic/Recursion.lean) is the recursion. In [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean), `Superadiabatic.partialSum` is the sum, and `Superadiabatic.exists_superadiabatic_projection` gives its spectral projection near 1 |
-| Nenciu, (2.1), smoothness of the spectral projection | Theorem 6.1 | `Superadiabatic.spectral_projection_regular` in [Adiabatic/Preparation.lean](ContinuousEvolutions/Adiabatic/Preparation.lean) |
+| Nenciu, *Linear adiabatic theory. Exponential estimates*, Theorem 1(a) and §4(b), for bounded Hamiltonians | Theorem 6.2 | `Superadiabatic.exists_superadiabatic_projection` in [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean) constructs the projections, and `Superadiabatic.transportError_of_defect` in [Adiabatic/Evolution.lean](ContinuousEvolutions/Adiabatic/Evolution.lean) bounds their transport |
+| Nenciu, (2.2)–(2.5), (2.45), and (2.53), the recursion and the projections | Theorem 6.2 | `Superadiabatic.coefficient` in [Adiabatic/Recursion.lean](ContinuousEvolutions/Adiabatic/Recursion.lean) is the recursion. In [Adiabatic/Nenciu.lean](ContinuousEvolutions/Adiabatic/Nenciu.lean), `Superadiabatic.partialSum` is the sum, and `Superadiabatic.exists_superadiabatic_projection` gives its spectral projection near 1 |
+| Nenciu, (2.1), smoothness of the spectral projection | Theorem 6.2 | `Superadiabatic.spectral_projection_regular` in [Adiabatic/Preparation.lean](ContinuousEvolutions/Adiabatic/Preparation.lean) |
 | Dieudonné, (10.8.4), existence and uniqueness for linear differential equations | Definition 2.1 | `exists_evolution`, `IsEvolution.unique` in [Preliminaries.lean](ContinuousEvolutions/Preliminaries.lean) |
 | The bound from Duhamel's formula | Lemma 3.5 | `duhamel` in [Preliminaries/Paths.lean](ContinuousEvolutions/Preliminaries/Paths.lean) |
 | Duhamel's formula for constant generators | Lemma 4.3 | `deriv_relative` and `center_evol` in [Corrections/JetExp.lean](ContinuousEvolutions/Corrections/JetExp.lean) give the integral equations after factoring out the constant evolution |
@@ -131,7 +131,7 @@ table.
 | Neeb, Example II.1.4, smoothness of inversion | Lemma 3.6 | Mathlib, `contDiffAt_ringInverse` |
 | Glück, Theorem 7.2.4, Proposition 8.4.5, and Remark 8.4.7, functional calculus | Theorem 5.2 | Mathlib's continuous functional calculus, with the contour integral (5.1) in [Logarithm/CutContour.lean](ContinuousEvolutions/Logarithm/CutContour.lean) |
 
-One citation enters differently. The proof of Corollary 6.2 cites Kato for the fact that the
+One citation enters differently. The proof of Corollary 6.3 cites Kato for the fact that the
 eigenvalues of a continuous family of matrices can be numbered along continuous paths. In Lean, the
 paths are part of what is given: `leakage_of_flat` takes finitely many continuous functions whose
 values at s make up the spectrum of W(s). That every smooth family of unitary matrices has such
@@ -164,7 +164,7 @@ the paper are not.
 * **Section 1.** The bound by a constant and the rounded clock of the earlier paper, the transfer
   to general sums ∑ AₖXBₖ, the rescaling that makes every smooth family non-aliased, the example
   with Pauli matrices, the choice K = ⌊(T/c)^(1/a)⌋ for Gevrey families, and the consequences for
-  other theorems of An, Costa, and Berry. Corollary 6.2 proves their conjecture for smooth unitary
+  other theorems of An, Costa, and Berry. Corollary 6.3 proves their conjecture for smooth unitary
   matrices with given continuous eigenvalue paths.
 * **Section 3.** The remark that the terms T⁻ᵐαₘ(s) sum to at most 1 for T ≥ L(s), the formula for
   the matrix entries of sinc(ad H/2) in an eigenbasis of H, from the introduction and Figure 1, and

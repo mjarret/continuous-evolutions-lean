@@ -60,6 +60,7 @@ run_cmd do
     `ContinuousEvolutions.gevrey_comparison,
     `ContinuousEvolutions.IsSplit,
     `ContinuousEvolutions.split_iff_logarithm,
+    `ContinuousEvolutions.coefficient_bound,
     `ContinuousEvolutions.adiabatic_transport,
     `ContinuousEvolutions.leakage_of_flat,
     `ContinuousEvolutions.evolution,

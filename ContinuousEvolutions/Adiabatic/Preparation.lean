@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prabal Adhikari, Michael Jarret
 -/
 module
-public import ContinuousEvolutions.Adiabatic.LocalEstimate
+public import ContinuousEvolutions.Adiabatic.Nenciu
 public import ContinuousEvolutions.Logarithm
 
 /-!
@@ -15,12 +15,20 @@ therefore varies smoothly on a compact rectangle, and at zero it is H. The spect
 group of H continues over a common interval of parameters.
 -/
 
-public section
+@[expose] public noncomputable section
 namespace ContinuousEvolutions.Superadiabatic
 open Set
 open scoped ContDiff
 local notation "I₀" => Icc (0 : ℝ) 1
 variable {A : Type*} [CStarAlgebra A] {δ b : ℝ} {H P : ℝ → A}
+
+/-- The corrected Hamiltonian with z in place of 1/T and K = k + 1. -/
+def perturbed (H : ℝ → A) (k : ℕ) (x : ℝ × ℝ) :=
+  ∑ n ∈ Finset.range (k + 1), x.1 ^ n • corrections H n x.2
+
+/-- At z = 0 only the uncorrected Hamiltonian remains. -/
+lemma perturbed_zero (H : ℝ → A) (k : ℕ) (s : ℝ) : perturbed H k (0, s) = H s := by
+  simp [perturbed, Finset.sum_range_succ', corrections_zero]
 
 /-- A split into nonempty spectral groups excludes the zero Hilbert space. -/
 lemma nontrivial_of_split {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -89,11 +97,5 @@ theorem perturbed_regular {k : ℕ} (herm : IsTimeDependentHamiltonian H)
   · rw [hy.1]
     exact herm _ hx.2
   exact hy.2.1 _ (Finset.mem_Icc.mpr ⟨Nat.succ_pos _, Finset.mem_range_succ_iff.mp hn⟩) _ hx.2
-
-/-- Restriction to a smaller parameter interval preserves the regularity hypotheses. -/
-lemma IsRegular.mono {a : ℝ} {G R : ℝ × ℝ → A} (h : IsRegular G R a) (hb : b ∈ Ioc 0 a) :
-    IsRegular G R b := by
-  have sub : rectangle b ⊆ rectangle a := prod_mono (Icc_subset_Icc_right hb.2) Subset.rfl
-  exact ⟨hb.1, h.smooth.mono sub, h.projection.mono sub, fun x hx ↦ h.spec x (sub hx)⟩
 
 end ContinuousEvolutions.Superadiabatic

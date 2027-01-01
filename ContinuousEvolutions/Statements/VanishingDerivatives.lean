@@ -19,7 +19,7 @@ local notation "I₀" => Icc (0 : ℝ) 1
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 local notation "Op" => E →L[ℂ] E
 
-/-- **Corollary 6.2**. Smooth unitaries whose eigenvalue paths split into two disjoint groups, with
+/-- **Corollary 6.3**. Smooth unitaries whose eigenvalue paths split into two disjoint groups, with
 all derivatives zero at both ends, have leakage at most C_k T^{−k} for every k. -/
 theorem leakage_of_flat {W : ℝ → Op} (smooth : ContDiffOn ℝ ∞ W I₀)
     (unit : IsUnitaryFamily W)
@@ -59,7 +59,7 @@ theorem leakage_of_flat {W : ℝ → Op} (smooth : ContDiffOn ℝ ∞ W I₀)
       (fun s hs ↦ (proj s hs).isIdempotentElem) h
   have h0 : (0 : ℝ) ∈ I₀ := by simp
   have h1 : (1 : ℝ) ∈ I₀ := by simp
-  -- Theorem 6.1 holds for every T ≥ 1, so its constant already covers the small times.
+  -- Theorem 6.2 holds for every T ≥ 1, so its constant already covers the small times.
   exact (adiabatic_transport smooth unit pos split).2 k hk fun j hj _ ↦
     ⟨flatP 0 h0 (fun i hi ↦ (flat i hi (ENat.coe_lt_top i)).1) j hj,
       flatP 1 h1 (fun i hi ↦ (flat i hi (ENat.coe_lt_top i)).2) j hj⟩

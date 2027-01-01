@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prabal Adhikari, Michael Jarret
 -/
 module
-public import ContinuousEvolutions.Adiabatic.DerivativeBounds
 public import ContinuousEvolutions.Adiabatic.Separation
 public import ContinuousEvolutions.Adiabatic.Leakage
+public import ContinuousEvolutions.Matching
 
 /-!
 # Eigenvalue paths and vanishing derivatives of the spectral projection
@@ -52,6 +52,43 @@ variable {A : Type*} [CStarAlgebra A]
 /-- At every s in [0,1] the operator P(s) is the spectral projection of W(s) for the group S(s). -/
 abbrev IsProjectionFor (P W : ℝ → A) (S : ℝ → Set ℂ) : Prop :=
   ∀ s ∈ I₀, P s = spectralProjection (W s) (S s)
+
+/-- Differentiating [H,P] = 0 expresses [H⁽ʲ⁾,P] in terms of [P⁽ⁱ⁾,H⁽ʲ⁻ⁱ⁾] for i ≥ 1. -/
+private lemma commutator_derivative {H P : ℝ → A} {s : ℝ}
+    (sm : ContDiffOn ℝ ∞ H I₀) (sp : ContDiffOn ℝ ∞ P I₀)
+    (comm : ∀ t ∈ I₀, Commute (H t) (P t)) (hs : s ∈ I₀) (j : ℕ) :
+    adjointMap (derivOrder j H s) (P s) =
+      ∑ i ∈ Finset.Icc 1 j, j.choose i •
+        adjointMap (derivOrder i P s) (derivOrder (j - i) H s) := by
+  have ud := uniqueDiffOn_Icc (zero_lt_one : (0 : ℝ) < 1)
+  have hj := (contDiffOn_infty.mp sm j) s hs
+  have pj := (contDiffOn_infty.mp sp j) s hs
+  have eq : EqOn (H * P) (P * H) I₀ := fun _ ht ↦ comm _ ht
+  have d := iteratedDerivWithin_congr (n := j) eq hs
+  rw [iteratedDerivWithin_mul hs ud hj pj, iteratedDerivWithin_mul hs ud pj hj] at d
+  let F (i : ℕ) := (j.choose i : A) * derivOrder (j - i) H s * derivOrder i P s
+  have flip : ∑ i ∈ Finset.range (j + 1), F i =
+      ∑ i ∈ Finset.range (j + 1), (j.choose i : A) * derivOrder i H s *
+        derivOrder (j - i) P s := by
+    rw [← Finset.sum_range_reflect]
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have le := Finset.mem_range_succ_iff.mp hi
+    dsimp only [F]
+    rw [Nat.add_sub_cancel, Nat.choose_symm le, Nat.sub_sub_self le]
+  unfold derivOrder at flip
+  rw [← flip, Finset.sum_range_succ', Finset.sum_range_succ'] at d
+  simp only [F, derivOrder, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero,
+    iteratedDerivWithin_zero] at d
+  rw [adjointMap_apply, UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+  apply Eq.trans (b := (∑ i ∈ Finset.range j,
+    (j.choose (i + 1) : A) * derivOrder (i + 1) P s * derivOrder (j - (i + 1)) H s) -
+    ∑ i ∈ Finset.range j, F (i + 1))
+  · rw [sub_eq_sub_iff_add_eq_add, add_comm]
+    exact d
+  rw [← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  dsimp only [F]
+  rw [adjointMap_apply, mul_assoc, mul_assoc, ← mul_sub, ← smul_eq_mul, Nat.cast_smul_eq_nsmul]
 
 /-- If all derivatives of W vanish at an end, so do those of its spectral projection:
 a derivative commutes with W and exchanges the ranges of P and 1 - P. -/

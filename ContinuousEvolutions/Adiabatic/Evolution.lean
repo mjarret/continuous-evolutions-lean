@@ -7,10 +7,10 @@ module
 public import ContinuousEvolutions.Adiabatic.Nenciu
 
 /-!
-# Transport over the interior time interval
+# Transport of a projection by an evolution
 
 In the frame of the evolution, the derivative of the projection has the norm
-of its defect. Integrating from 1/2 to T − 1/2 costs one power of T.
+of its defect. Integrating from t₀ to t₁ gives the error of transport.
 -/
 
 public section
@@ -25,20 +25,17 @@ variable {A : Type*} [CStarAlgebra A]
 abbrev HasDefectAtMost (G Q : ℝ → A) (T : ℕ) (M : ℝ) : Prop :=
   ∀ s ∈ I₀, ‖I • ((1 / (T : ℝ)) • derivWithin Q I₀ s) - adjointMap (G s) (Q s)‖ ≤ M
 
-/-- Integrating the derivative of U† Q U over time T − 1 bounds the transport error. -/
-theorem transportError_of_defect {T k : ℕ} (ht : 1 ≤ T) {G U : ℝ → A}
+/-- Integrating the derivative of U† Q U from t₀ to t₁ bounds the transport error. -/
+theorem transportError_of_defect {T : ℕ} (ht : 1 ≤ T) {G U : ℝ → A}
     (cg : ContinuousOn G I₀) (herm : IsTimeDependentHamiltonian G) (u : IsScaledPath G T U)
-    {Q : ℝ → A} (sm : ContDiffOn ℝ ∞ Q I₀) {C : ℝ} (hc : 0 < C)
-    (bound : HasDefectAtMost G Q T (C * (1 / (T : ℝ)) ^ (k + 1))) :
-    transportError (evolutionBetween U (T - 1 / 2) (1 / 2))
-      (Q (1 / (2 * T))) (Q (1 - 1 / (2 * T))) ≤ C / (T : ℝ) ^ k := by
-  have ho : (1 : ℝ) ≤ T := by exact_mod_cast ht
-  have tp : (0 : ℝ) < T := zero_lt_one.trans_le ho
+    {Q : ℝ → A} (sm : ContDiffOn ℝ ∞ Q I₀) {M : ℝ} (bound : HasDefectAtMost G Q T M)
+    {t₀ t₁ : ℝ} (h₀ : t₀ ∈ Icc (0 : ℝ) T) (h₁ : t₁ ∈ Icc (0 : ℝ) T) (le : t₀ ≤ t₁) :
+    transportError (evolutionBetween U t₁ t₀) (Q (t₀ / T)) (Q (t₁ / T)) ≤ (t₁ - t₀) * M := by
+  have tp : (0 : ℝ) < T := Nat.cast_pos.mpr ht
   let L := Icc (0 : ℝ) T
   have maps : MapsTo (fun t : ℝ ↦ t / T) L I₀ :=
     fun _ h ↦ ⟨div_nonneg h.1 tp.le, (div_le_one tp).mpr h.2⟩
-  have ev := IsUnitaryPath.isEvolution u
-  have du := ev.2
+  have du := (IsUnitaryPath.isEvolution u).2
   let D (s : ℝ) := I • ((1 / (T : ℝ)) • derivWithin Q I₀ s) - adjointMap (G s) (Q s)
   let X (t : ℝ) := star (U t) * Q (t / T) * U t
   let V (t : ℝ) := -I • (star (U t) * D (t / T) * U t)
@@ -62,36 +59,25 @@ theorem transportError_of_defect {T k : ℕ} (ht : 1 ≤ T) {G U : ℝ → A}
     fun_prop
   have cv : ContinuousOn V L :=
     (((u.1.star).mul (cd.comp (continuousOn_id.div_const _) maps)).mul u.1).const_smul _
-  have l : (1 / 2 : ℝ) ∈ L := ⟨by norm_num, by linarith⟩
-  have r : (T : ℝ) - 1 / 2 ∈ L := ⟨by linarith, by linarith⟩
-  have ul := u.2.2.1 _ l
-  have ur := u.2.2.1 _ r
+  have un₀ := u.2.2.1 _ h₀
+  have un₁ := u.2.2.1 _ h₁
   calc
-    _ = ‖X (1 / 2) - X (T - 1 / 2)‖ := by
-      rw [transportError, ← norm_sandwich (Unitary.star_mem ur) ul]
-      have left : IsUnit (U (1 / 2)) := (Unitary.toUnits ⟨_, ul⟩).isUnit
-      rw [ev.between_eq_mul_inverse (fun _ h ↦ herm _ (maps h)) l]
-      dsimp [X]
-      rw [show (1 / 2 : ℝ) / T = 1 / (2 * T) by ring,
-        show ((T : ℝ) - 1 / 2) / T = 1 - 1 / (2 * T) by field_simp,
-        mul_sub, sub_mul, ← mul_assoc, ← mul_assoc, Unitary.star_mul_self_of_mem ur, one_mul]
-      simp only [mul_assoc, Ring.inverse_mul_cancel _ left, mul_one]
-      rw [show Ring.inverse (U (1 / 2)) = star (U (1 / 2)) from
-        Ring.inverse_unit (Unitary.toUnits ⟨_, ul⟩)]
-    _ = ‖∫ t in (1 / 2 : ℝ)..(T - 1 / 2), V t‖ := by
-      rw [norm_sub_rev, UnitaryProducts.Paper.UnitStepsProse.path_sub_eq_integral deriv cv l r]
-    _ ≤ C * (1 / (T : ℝ)) ^ (k + 1) * (T - 1) := by
-      rw [show (T : ℝ) - 1 = |(T : ℝ) - 1 / 2 - 1 / 2| by rw [abs_of_nonneg (by linarith)]; ring]
+    _ = ‖X t₀ - X t₁‖ := by
+      rw [transportError, ← norm_sandwich (Unitary.star_mem un₁) un₀, mul_sub, sub_mul]
+      congr 2
+      · rw [← mul_assoc, ← mul_assoc, Unitary.star_mul_self_of_mem un₁, one_mul]
+      simp only [X, mul_assoc, Unitary.star_mul_self_of_mem un₀, mul_one]
+    _ = ‖∫ t in t₀..t₁, V t‖ := by
+      rw [norm_sub_rev, UnitaryProducts.Paper.UnitStepsProse.path_sub_eq_integral deriv cv h₀ h₁]
+    _ ≤ M * |t₁ - t₀| := by
       apply intervalIntegral.norm_integral_le_of_norm_le_const
       intro t h
-      have mem := uIcc_subset_Icc l r (uIoc_subset_uIcc h)
+      have mem := uIcc_subset_Icc h₀ h₁ (uIoc_subset_uIcc h)
       have unit := u.2.2.1 t mem
       unfold V
       rw [norm_smul, norm_neg, Complex.norm_I, one_mul,
         norm_sandwich (Unitary.star_mem unit) unit]
       exact bound _ (maps mem)
-    _ ≤ C * (1 / (T : ℝ)) ^ (k + 1) * T :=
-      mul_le_mul_of_nonneg_left (sub_le_self _ one_pos.le) (by positivity)
-    _ = C / (T : ℝ) ^ k := by rw [pow_succ, one_div_pow]; field_simp
+    _ = _ := by rw [abs_of_nonneg (sub_nonneg.mpr le), mul_comm]
 
 end ContinuousEvolutions.Superadiabatic
