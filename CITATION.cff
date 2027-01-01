@@ -4,16 +4,23 @@ title: "Lean formalization of Discrete Quantum Dynamics as Hamiltonian Evolution
 authors:
   - family-names: Adhikari
     given-names: Prabal
+    affiliation: "Physics Department, Faculty of Natural Sciences and Mathematics, St. Olaf College, Northfield, MN 55057, USA"
   - family-names: Jarret
     given-names: Michael
+    affiliation: "Department of Mathematical Sciences and Department of Computer Science, George Mason University, Fairfax, VA 22030, USA"
 license: Apache-2.0
+repository-code: "https://github.com/mjarret/continuous-evolutions-lean"
 type: software
 version: 1.0.0
+date-released: 2026-12-30
 preferred-citation:
   type: unpublished
   title: "Discrete Quantum Dynamics as Hamiltonian Evolution: A Transfer Principle"
   authors:
     - family-names: Adhikari
       given-names: Prabal
+      affiliation: "Physics Department, Faculty of Natural Sciences and Mathematics, St. Olaf College, Northfield, MN 55057, USA"
     - family-names: Jarret
       given-names: Michael
+      affiliation: "Department of Mathematical Sciences and Department of Computer Science, George Mason University, Fairfax, VA 22030, USA"
+  year: 2027
