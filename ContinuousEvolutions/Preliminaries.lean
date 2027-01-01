@@ -86,7 +86,7 @@ theorem product_eq_constant_evolutions (hH : IsTimeDependentHamiltonian H) (T : 
       evolution (fun _ ↦ H ((j.val : ℝ) / T)) j.val (j.val + 1) (j.val + 1)) := by
   refine congrArg (orderedProd T) (funext fun j ↦ ?_)
   let G := H ((j.val : ℝ) / T)
-  have herm : IsHamiltonian G := hH _ (UnitaryProducts.Paper.unit_sample_mem_le j.isLt.le)
+  have herm : IsHamiltonian G := hH _ (div_mem_unitInterval_of_le j.isLt.le)
   have h := isEvolution_const G j.val (j.val + 1)
   have e := h.unique (isEvolution_evolution continuousOn_const) (fun _ _ ↦ herm)
     (right_mem_Icc.mpr (by linarith))

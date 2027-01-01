@@ -457,7 +457,7 @@ theorem norm_eq_sum (f : Jet S A) :
         S.r ^ j * ‖f.coeff (n, j)‖) := by
   rw [norm_eq, JetScale.indices, sum_tri S.k.le_succ]
   refine sum_congr rfl fun n _ ↦ ?_
-  rw [sum_range_succ', UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range,
+  rw [sum_range_succ', sum_Icc_one_eq_sum_range,
     mul_add, mul_sum, add_comm]
   simp [w, mul_assoc]
 
@@ -498,7 +498,7 @@ theorem integrated_le {κ : ℝ} (hk : 1 ≤ κ) (hr : HasMatchedWeight S κ)
     rw [norm_eq_sum, sum_div]
     refine sum_le_sum fun n _ ↦ ?_
     rw [sum_range_succ', add_comm, mul_add (S.T₀ ^ n)⁻¹, add_div, mul_sum, sum_div,
-      UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+      sum_Icc_one_eq_sum_range]
     refine add_le_add ?_ (sum_le_sum fun j _ ↦ ?_)
     · rw [pow_zero, Nat.cast_zero, zero_add, one_mul, one_mul, add_zero, div_eq_inv_mul,
         mul_div_assoc]

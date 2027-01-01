@@ -38,7 +38,7 @@ public theorem norm_sub_taylorWithinEval_le {H : ℝ → A} {n : ℕ}
   have hd t (ht : t ∈ I₀) := hasDerivWithinAt_taylorWithinEval_at_Icc (n := n) x zero_lt_one ht
     (sm.of_le (mod_cast Nat.le_succ n))
     (sm.differentiableOn_iteratedDerivWithin (mod_cast n.lt_succ_self) ud)
-  have h := UnitaryProducts.Paper.UnitStepsProse.path_sub_eq_integral hd
+  have h := path_sub_eq_integral hd
     ((by fun_prop : ContinuousOn (fun t ↦ (n.factorial : ℝ)⁻¹ * (x - t) ^ n) I₀).smul
       (sm.continuousOn_iteratedDerivWithin (m := n + 1) le_rfl ud)) hx he
   rw [taylorWithinEval_self] at h

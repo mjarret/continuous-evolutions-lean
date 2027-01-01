@@ -137,25 +137,6 @@ paths are part of what is given: `leakage_of_flat` takes finitely many continuou
 values at s make up the spectrum of W(s). That every smooth family of unitary matrices has such
 paths is not proved here.
 
-### The earlier library
-
-The library also imports version 1.1.0 of
-[products-of-unitaries-lean](https://github.com/mjarret/products-of-unitaries-lean), the
-formalization of Michael Jarret's *Rounded clocks and finite precision*
-([arXiv:2610.06541](https://arxiv.org/abs/2610.06541)). It uses none of the main theorems of that
-paper, only the following declarations, all in the namespace `UnitaryProducts`.
-
-* The branch `argBranch` of minus the argument on its slit plane `argDomain`, with five lemmas
-  about it (`argBranch_exp_mul_I`, `conj_argBranch`, `continuousOn_argBranch`,
-  `exp_mul_I_mem_argDomain`, `exp_neg_I_mul_argBranch`), for the logarithms of Section 5.
-* Two facts on integrals: `Paper.UnitStepsProse.path_sub_eq_integral`, a form of the fundamental
-  theorem of calculus, and `PaperProof.uniform_even_integral`, the integral of an even function over
-  a symmetric interval.
-* Four elementary lemmas: `Separation.zero_or_sin_half_ne_zero` and
-  `Paper.ne_two_pi_mul_of_abs_lt` on multiples of 2π, `Paper.unit_sample_mem_le`, which says that
-  j/T is in [0,1] for j ≤ T, and `PaperProof.sum_Icc_one_eq_sum_range`, which shifts the index of a
-  finite sum.
-
 ## What is not formalized
 
 The running text is formalized only where a statement or a proof needs it. The following claims of
@@ -185,8 +166,8 @@ lake exe cache get
 lake build
 ```
 
-The first command downloads the compiled Mathlib. The second compiles the earlier library and this
-one. Lean and Mathlib are pinned to version 4.28.0, and
+The first command downloads the compiled Mathlib. The second builds this library.
+Lean and Mathlib are pinned to version 4.28.0, and
 [lake-manifest.json](lake-manifest.json) records the exact commits.
 
 ## Checking the build

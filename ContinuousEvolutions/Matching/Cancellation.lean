@@ -48,7 +48,7 @@ theorem hasDerivAt_of_dyson_recursion {G D : ℕ → ℝ → A} (hc : ∀ m, Con
     have d (m : ℕ) := ((hc m).mul (hd (q + 1 - m))).integral_hasStrictDerivAt (-1 / 2 : ℝ) t
     rw [funext (step _ (Nat.succ_pos q)), Finset.sum_range_succ']
     have sum := HasDerivAt.fun_sum (u := Finset.Icc 1 (q + 1)) fun m _ ↦ (d m).hasDerivAt
-    simpa [UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range] using sum.const_smul (-I)
+    simpa [sum_Icc_one_eq_sum_range] using sum.const_smul (-I)
 
 /-- Equation (3.11) gives the derivative of the Dyson coefficient of order q. -/
 theorem dyson_deriv (Y : ℕ → ℝ → A) (s : ℝ) (q : ℕ) (t : ℝ) :

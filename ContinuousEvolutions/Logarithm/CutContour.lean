@@ -19,7 +19,7 @@ formula in the disk identifies the resolvent integral with the continuous functi
 @[expose] public noncomputable section
 namespace ContinuousEvolutions.CutContour
 open Set Complex Metric MeasureTheory
-open UnitaryProducts (argDomain argBranch)
+
 open scoped Topology Real
 
 /-- Off the cut (−∞,0] the principal square root has positive real part. -/
@@ -200,7 +200,7 @@ lemma analyticAt_integral (sub : spectrum ℂ V ⊆ K) : AnalyticAt ℝ Γ.integ
 lemma integral_eq_cfc (unit : V ∈ unitary A) (sub : spectrum ℂ V ⊆ K) :
     Γ.integral V = cfc (argBranch α) V := by
   apply Γ.weighted.integral_eq_cfc (isStarNormal_of_mem_unitary unit)
-    (fun t hz ↦ Γ.off t (sub hz)) ((UnitaryProducts.continuousOn_argBranch α).mono
+    (fun t hz ↦ Γ.off t (sub hz)) ((continuousOn_argBranch α).mono
       (sub.trans Γ.slit))
   intro z hz
   have h := Γ.cauchy (sub hz) (spectrum.norm_eq_one_of_unitary unit hz)

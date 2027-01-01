@@ -252,7 +252,7 @@ theorem isUnit_sincAd_of_spectral {F : A} (hF : IsSelfAdjoint F)
   · simp [e] at hz
   rw [Real.sinc_of_ne_zero (div_ne_zero e two_ne_zero)] at hz
   exact div_ne_zero
-    ((UnitaryProducts.Separation.zero_or_sin_half_ne_zero (hNA x hx y hy)).resolve_left e)
+    ((eq_zero_or_sin_half_ne_zero (hNA x hx y hy)).resolve_left e)
     (div_ne_zero e two_ne_zero) hz
 
 section HilbertSpace
@@ -321,8 +321,8 @@ theorem isUnit_sincAd_iff_spectral {F : Op} (hF : IsSelfAdjoint F) :
   exact spectrum.zero_notMem ℂ hu h
 end HilbertSpace
 
-open UnitaryProducts (argBranch continuousOn_argBranch exp_mul_I_mem_argDomain
-  conj_argBranch exp_neg_I_mul_argBranch argBranch_exp_mul_I)
+/-! ## A logarithm with a fixed cut
+-/
 
 /-- Lift the spectrum of a unitary to the interval above a cut at α. -/
 def logarithmAtCut (α : ℝ) (V : A) : A := cfc (argBranch (-(α + Real.pi))) V
@@ -366,7 +366,7 @@ theorem logarithmAtCut_spec {V : A} (hV : V ∈ unitary A) {α : ℝ} {angles : 
   · intro x hx y hy
     obtain ⟨xl, xu⟩ := inside (spec hx)
     obtain ⟨yl, yu⟩ := inside (spec hy)
-    exact UnitaryProducts.Paper.ne_two_pi_mul_of_abs_lt (abs_lt.mpr ⟨by linarith, by linarith⟩)
+    exact ne_two_pi_mul_of_abs_lt (abs_lt.mpr ⟨by linarith, by linarith⟩)
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 

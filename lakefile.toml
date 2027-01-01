@@ -5,14 +5,6 @@ defaultTargets = ["ContinuousEvolutions"]
 [leanOptions]
 weak.linter.mathlibStandardSet = true
 
-# Version 1.1.0 of the Lean library for the earlier paper "Rounded clocks and finite precision"
-# (arXiv:2610.06541). A few of its lemmas, on the argument of a complex number, on integrals of
-# derivatives, and on finite sums, are used here. README.md lists them.
-[[require]]
-name = "unitaryProducts"
-git = "https://github.com/mjarret/products-of-unitaries-lean"
-rev = "v1.1.0"
-
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"

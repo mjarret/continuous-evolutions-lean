@@ -16,7 +16,7 @@ import all ContinuousEvolutions.Preliminaries.Propagator
 @[expose] public noncomputable section
 namespace ContinuousEvolutions
 open Set Complex Filter
-open UnitaryProducts (argBranch argDomain continuousOn_argBranch)
+
 open scoped Topology
 local notation "I₀" => Icc (0 : ℝ) 1
 
@@ -32,7 +32,7 @@ lemma branch_phase {x a : ℝ} (hx : x ∈ Ioo a (a + 2 * Real.pi)) :
   have h : |-x - -(a + Real.pi)| < Real.pi :=
     abs_lt.mpr ⟨by linarith [hx.2], by linarith [hx.1]⟩
   simpa only [ofReal_neg, neg_mul, neg_neg] using
-    And.intro (UnitaryProducts.exp_mul_I_mem_argDomain h) (UnitaryProducts.argBranch_exp_mul_I h)
+    And.intro (exp_mul_I_mem_argDomain h) (argBranch_exp_mul_I h)
 
 /-- The indicator of a separated spectral group is continuous on the spectrum. -/
 theorem indicator_on_split {S R : Set ℂ} (cs : IsCompact S) (cr : IsCompact R)
@@ -129,7 +129,7 @@ private lemma IsHausdorffContinuousOn.image {f : ℝ → ℂ → ℂ}
 /-- Exponentiation inverts the branch on the unitary spectrum. -/
 lemma leftInvOn_exp_branch {X : A} (unit : X ∈ unitary A) (α : ℝ) :
     LeftInvOn (fun z : ℂ ↦ exp (-I * z)) (argBranch α) (spectrum ℂ X) :=
-  fun _ hz ↦ UnitaryProducts.exp_neg_I_mul_argBranch (spectrum.norm_eq_one_of_unitary unit hz)
+  fun _ hz ↦ exp_neg_I_mul_argBranch (spectrum.norm_eq_one_of_unitary unit hz)
 
 namespace IsSpectralPartition
 

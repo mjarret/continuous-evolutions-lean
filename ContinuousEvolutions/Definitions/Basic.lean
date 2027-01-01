@@ -5,7 +5,7 @@ Authors: Prabal Adhikari, Michael Jarret
 -/
 module
 
-public import UnitaryProducts
+public import ContinuousEvolutions.Definitions.Elementary
 
 /-!
 # Hamiltonians, unitary families, and norms

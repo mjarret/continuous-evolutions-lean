@@ -79,7 +79,7 @@ private lemma commutator_derivative {H P : ℝ → A} {s : ℝ}
   rw [← flip, Finset.sum_range_succ', Finset.sum_range_succ'] at d
   simp only [F, derivOrder, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero,
     iteratedDerivWithin_zero] at d
-  rw [adjointMap_apply, UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+  rw [adjointMap_apply, sum_Icc_one_eq_sum_range]
   apply Eq.trans (b := (∑ i ∈ Finset.range j,
     (j.choose (i + 1) : A) * derivOrder (i + 1) P s * derivOrder (j - (i + 1)) H s) -
     ∑ i ∈ Finset.range j, F (i + 1))

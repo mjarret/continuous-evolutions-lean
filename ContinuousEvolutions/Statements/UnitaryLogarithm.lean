@@ -15,7 +15,7 @@ public import ContinuousEvolutions.Logarithm.Width
 public section
 namespace ContinuousEvolutions
 open Set Complex SpectralGap Filter
-open UnitaryProducts (argBranch continuousOn_argBranch)
+
 open scoped ContDiff
 local notation "I₀" => Icc (0 : ℝ) 1
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]

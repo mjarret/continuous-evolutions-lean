@@ -80,7 +80,7 @@ private lemma collect_diagonals (K : ℕ) (b : ℕ → ℕ → ℝ) :
   rw [sum_range_succ', sum_range_succ' (fun n ↦ ∑ j ∈ range (K + 1 - n), b n j),
     Nat.sub_zero, sum_range_succ' (b 0), ← add_assoc] at flip
   simp only [Nat.zero_add, sum_range_one, Nat.sub_zero, Nat.succ_sub_succ_eq_sub] at flip
-  simp only [UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range, Nat.succ_sub_succ_eq_sub]
+  simp only [sum_Icc_one_eq_sum_range, Nat.succ_sub_succ_eq_sub]
   rw [add_right_cancel flip, sum_range_succ' (fun n ↦ b n (K + 1 - n)),
     add_add_add_comm, ← sum_add_distrib, sum_range_succ (fun j ↦ b 0 (j + 1))]
   simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, sum_range_succ]
@@ -190,8 +190,8 @@ lemma alpha_sum_add_taylorSum_le {S : JetScale} {X : TaylorPolynomial S A} (orde
         field_simp
     _ = _ := collect_diagonals S.k b
     _ ≤ _ := by
-      rw [sum_range_succ', UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range,
-        UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+      rw [sum_range_succ', sum_Icc_one_eq_sum_range,
+        sum_Icc_one_eq_sum_range]
       refine add_le_add le_rfl ?_
       rw [Nat.sub_zero, sum_range_succ' _ (S.k + 1)]
       exact le_add_of_nonneg_right (nonneg 0 0)

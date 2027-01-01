@@ -60,7 +60,7 @@ theorem dysonCoeff_eq_sum_integral {G : ℕ → ℝ → A} (cg : ∀ m, Continuo
     (f := fun m u ↦ G m u * dysonCoeff G (q + 1 - m) u)
     (fun m _ ↦ ((cg m).mul (dyson_continuous cg _)).intervalIntegrable ..)]
   refine congrArg ((-I) • ·) (intervalIntegral.integral_congr fun u _ ↦ ?_)
-  rw [UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+  rw [sum_Icc_one_eq_sum_range]
   simp only [Nat.add_sub_add_right]
 
 /-- **Equation (3.11)**. The Dyson coefficients start at one. The coefficient of order q
@@ -220,7 +220,7 @@ theorem interior_product_error {n : ℕ} (E V : Fin n → A)
 theorem integral_taylor_weight (j : ℕ) :
     ∫ t in (-1 / 2 : ℝ)..(1 / 2), |t|^j / j.factorial = derivativeWeight j := by
   rw [neg_div, intervalIntegral.integral_div,
-    UnitaryProducts.PaperProof.uniform_even_integral (continuous_abs.pow j) (fun t ↦ by simp),
+    integral_even_unit_interval (continuous_abs.pow j) (fun t ↦ by simp),
     intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1/2)]
   have weight := integral_pow_abs_sub_uIoc (a := (0 : ℝ)) (b := 1/2) (n := j)
   rw [uIoc_of_le (by norm_num)] at weight

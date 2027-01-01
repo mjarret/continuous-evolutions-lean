@@ -205,7 +205,7 @@ theorem polynomial_solution (G : ℕ → ℝ → A) (K : ℕ)
     have cp : Continuous fun v : ℝ ↦ P (πB v) := P.continuous.comp continuous_projIcc
     refine (((cp.integral_hasStrictDerivAt (-1/2 : ℝ) u).hasDerivAt.const_smul (-I)).const_add
       (1 : A)).congr_deriv ?_
-    rw [projIcc_of_mem _ hu, UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+    rw [projIcc_of_mem _ hu, sum_Icc_one_eq_sum_range]
     simp only [P, ContinuousMap.mul_apply, ContinuousMap.sum_apply, ← path]
     rw [Finset.sum_congr (s₁ := Finset.range K) rfl (fun m hm ↦ letter m hm ⟨u, hu⟩)]
   · intro τ hτ

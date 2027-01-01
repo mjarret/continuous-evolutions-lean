@@ -21,7 +21,7 @@ local notation "𝕁" => Set.Icc (-1 / 2 : ℝ) (1 / 2)
 private theorem dyson_reindex {A : Type*} [AddCommMonoid A] {j K : ℕ} (hj : j ≤ K) (F : ℕ → ℕ → A) :
     (∑ q ∈ Icc 1 j, ∑ m ∈ Icc 1 q, F m (q - m)) =
       ∑ m ∈ Icc 1 K, ∑ p ∈ range (j + 1 - m), F m p := by
-  simp_rw [UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range, Nat.add_sub_add_right]
+  simp_rw [sum_Icc_one_eq_sum_range, Nat.add_sub_add_right]
   rw [sum_range_diag_flip j (fun m p ↦ F (m + 1) p)]
   refine sum_subset (range_mono hj) fun m _ hm ↦ ?_
   simp [Nat.sub_eq_zero_of_le (le_of_not_gt (mt mem_range.mpr hm))]
@@ -64,7 +64,7 @@ public theorem dyson_remainder {A : Type*} [CStarAlgebra A] {K : ℕ}
     unfold R
     rw [show K - j = K - 1 - j + 1 by omega, sum_range_succ', start, add_comm]
     conv_lhs => rw [evolution]
-    rw [add_sub_add_left_eq_sub, sum_mul, ← UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+    rw [add_sub_add_left_eq_sub, sum_mul, ← sum_Icc_one_eq_sum_range]
     congr 1
     exact sum_congr rfl fun q hq ↦ dyson q (mem_Icc.mp hq).1
   have collect : R j = integrate (∑ m ∈ Icc 1 (K - 1), X m * R (j + m)) := by

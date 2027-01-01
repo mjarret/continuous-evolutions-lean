@@ -16,7 +16,7 @@ Conversely, a logarithm of width at most 2π − δ determines such a cut.
 public section
 namespace ContinuousEvolutions
 open Set Complex SpectralGap
-open UnitaryProducts (argBranch continuousOn_argBranch)
+
 variable {A : Type*} [CStarAlgebra A] {δ θ : ℝ} {X W : A}
 
 /-- With clearance δ/2 at both ends the width is at most 2π − δ. -/

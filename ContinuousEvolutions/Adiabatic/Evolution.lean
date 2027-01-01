@@ -68,7 +68,7 @@ theorem transportError_of_defect {T : ℕ} (ht : 1 ≤ T) {G U : ℝ → A}
       · rw [← mul_assoc, ← mul_assoc, Unitary.star_mul_self_of_mem un₁, one_mul]
       simp only [X, mul_assoc, Unitary.star_mul_self_of_mem un₀, mul_one]
     _ = ‖∫ t in t₀..t₁, V t‖ := by
-      rw [norm_sub_rev, UnitaryProducts.Paper.UnitStepsProse.path_sub_eq_integral deriv cv h₀ h₁]
+      rw [norm_sub_rev, path_sub_eq_integral deriv cv h₀ h₁]
     _ ≤ M * |t₁ - t₀| := by
       apply intervalIntegral.norm_integral_le_of_norm_le_const
       intro t h

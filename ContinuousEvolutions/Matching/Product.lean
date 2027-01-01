@@ -49,7 +49,7 @@ public theorem norm_interiorProduct_sub_evolution_le {T K : ℕ} (ht : 1 ≤ T) 
     apply herm
     exact ⟨by positivity, (div_le_one (by positivity : (0 : ℝ) < T)).mpr
       (by exact_mod_cast (show i.val + 1 ≤ T by omega))⟩
-  rw [← full, UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range,
+  rw [← full, sum_Icc_one_eq_sum_range,
     ← Fin.sum_univ_eq_sum_range]
   refine (interior_product_error _ _ samples (fun i ↦
     mul_mem (unit _ i.isLt) (Unitary.star_mem (unit _ i.isLt.le)))).trans_eq ?_

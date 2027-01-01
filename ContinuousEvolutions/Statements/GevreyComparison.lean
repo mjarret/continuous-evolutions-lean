@@ -81,7 +81,7 @@ theorem gevrey_comparison {H : ℝ → Op} {κ a C D : ℝ} (herm : IsTimeDepend
             exact scale_term_le ha hC hD kp (by positivity)
               (Nat.cast_le.mpr (Finset.mem_Icc.mp hj).2) (bound j)
           _ ≤ C * ∑' j : ℕ, r ^ (j + 1) := by
-            rw [UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range]
+            rw [sum_Icc_one_eq_sum_range]
             exact mul_le_mul_of_nonneg_left (geom.summable.sum_le_tsum _
               (fun _ _ ↦ pow_nonneg (div_nonneg bp pos.le) _)) hC.le
           _ = _ := by

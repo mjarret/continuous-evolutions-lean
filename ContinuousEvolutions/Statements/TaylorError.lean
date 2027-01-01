@@ -79,7 +79,7 @@ theorem approximateEvolution_sub_rotatingEvolution {K T : ℕ} (ht : 1 ≤ T) (h
       rw [Finset.sum_range_succ', show z * t = t / T from one_div_mul_eq_div ..] at polynomial
       have hp : P t = ∑ l ∈ Finset.range (k + 1), z ^ l • Y l (s + t / T) := rfl
       simpa [hp, W, taylorCoeff_eq_sum,
-        UnitaryProducts.PaperProof.sum_Icc_one_eq_sum_range, R, derivOrder, taylor_within_apply,
+        sum_Icc_one_eq_sum_range, R, derivOrder, taylor_within_apply,
         div_eq_inv_mul, smul_sub, Finset.sum_sub_distrib, hy.1, add_comm]
         using congrArg (P t - ·) polynomial
     rw [← grouped, ← sub_sub]
